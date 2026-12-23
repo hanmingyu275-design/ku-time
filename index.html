@@ -986,6 +986,8 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 @keyframes ku-breathe{50%{transform:scale(1.02,1.05)}}
 @keyframes ku-look{0%,100%{transform:rotate(-4deg)}50%{transform:translateX(12px) rotate(5deg)}}
 @keyframes ku-snap{0%,60%,100%{transform:none}66%{transform:scale(1.07)}74%{transform:scale(.97)}}}
+.h-can small{display:block;margin-top:1px;font-size:13.5px;font-weight:600;color:var(--ku)}#demo-own{position:relative;margin-left:6px;color:var(--ku);font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px}#demo-own::after{content:"";position:absolute;inset:-14px -8px}
+@media(max-height:620px){.h-can li{padding:7px 0}.h-can small{font-size:13px}}
 </style>
 <meta name="author" content="지하철 눈치게임 · 서울시 · 서울교통공사 · 코레일">
 </head>
@@ -3674,7 +3676,7 @@ function hero(state,event,pill,big,unit,stops,live,mood=state==='none'?'rest':'g
 }
 const spell=m=>m<60?`${m}분`:`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`;
 function commute(){
- const t=sec();
+ const t=sec();globalThis.afterReady?.();
  refreshDelays(t);askLive(t);
  const target=upcoming(t)[0],mark=(from,goal)=>svg.querySelectorAll('.caption,.station').forEach(e=>e.classList.toggle('commute',e.dataset.station===from||e.dataset.station===goal));
  if($('.near')&&window.demoClock)$('.near').hidden=window.demoOn||!!TRIP.start||!week.length;
@@ -4149,7 +4151,13 @@ new ResizeObserver(()=>fitSection()).observe($('#r-scroll'));
 new ResizeObserver(()=>dispatchEvent(new Event('resize'))).observe($('#commute'));
 const EXAMPLE={"week":[{"id":"a","day":2,"start":"10:30","end":"12:00","name":"인공지능과미디어","kind":"수업","place":19,"room":""},{"id":"b","day":2,"start":"12:00","end":"15:00","name":"PR커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"c","day":2,"start":"15:00","end":"17:30","name":"근로","kind":"근로","place":0,"room":""},{"id":"d","day":3,"start":"10:00","end":"12:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"e","day":3,"start":"13:00","end":"15:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"f","day":3,"start":"15:00","end":"18:00","name":"마케팅과기업커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"g","day":4,"start":"09:00","end":"10:30","name":"인공지능과미디어","kind":"수업","place":19,"room":""},{"id":"h","day":4,"start":"10:30","end":"12:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"i","day":4,"start":"13:30","end":"15:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"j","day":4,"start":"15:00","end":"18:00","name":"비평과커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"k","day":5,"start":"13:00","end":"17:30","name":"근로","kind":"근로","place":0,"room":""}],"trip":{"home":5,"start":"수유"}};
 let mineOn=load('ku.example','')==='mine';
-function setClock(){demoClock(!mineOn);$('#demo-note').hidden=mineOn;offsetSeconds=latestStamp=stampReceived=0;recentPackets.clear();SHOWS_LIVE=false;if(ready)start(line)}
+const sampled=()=>mineOn&&week.some(e=>EXAMPLE.week.some(x=>x.id===e.id&&x.name===e.name));
+function noteDemo(){
+ const n=$('#demo-note'),s=sampled();n.hidden=mineOn&&!s;
+ if(n.dataset.kind!==String(s)){n.dataset.kind=s;n.innerHTML=s?'예시 시간표로 계산했어요 <button type="button" id="demo-own">내 시간표 넣기</button>':'예시예요 · 목요일 아침 7시 기준으로 보여줘요'}
+}
+$('#demo-note').onclick=e=>{if(e.target.id==='demo-own')openScan()};
+function setClock(){demoClock(!mineOn);noteDemo();offsetSeconds=latestStamp=stampReceived=0;recentPackets.clear();SHOWS_LIVE=false;if(ready)start(line)}
 let ready=false;
 const markSample=()=>{$('#s-example').setAttribute('aria-pressed',!mineOn);$('#s-mine').setAttribute('aria-pressed',mineOn)};
 function openSample(own){
@@ -4215,7 +4223,7 @@ $('#a-before').addEventListener('change',()=>{if(pushOn!==null){pushOn=+$('#a-be
 $('#a-open').addEventListener('click',async()=>{if(pushOn!==null){$('#a-before').value=pushOn;drawAlarm()}drawPush();await askKey();drawPush()});
 if(canPush){if(pushOn!==null)navigator.serviceWorker.register('sw.js').catch(()=>{});setInterval(()=>{if(!document.hidden)syncPush()},8000)}
 
-markSample();$('#demo-note').hidden=mineOn;ready=true;
+markSample();noteDemo();globalThis.afterReady=noteDemo;ready=true;
 // ── 처음 설정 ── 처음 온 사람에게 하나씩 물어보고 바로 답을 보여준다
 const hello=document.createElement('section');hello.id='hello';hello.hidden=true;hello.setAttribute('aria-labelledby','h-title');
 hello.innerHTML=`<div class="h-top"><strong id="h-name">학교 갈 시간이쿠나<small>지하철 타KU</small></strong><button type="button" id="h-back" aria-label="이전">‹</button><ol id="h-dots" aria-hidden="true"><li></li><li></li><li></li></ol><button type="button" id="h-skip">예시 먼저 보기</button></div>
@@ -4229,7 +4237,7 @@ function ask(n){
  document.querySelectorAll('#h-dots li').forEach((li,i)=>li.classList.toggle('on',i<n));$('#h-dots').hidden=!n;
  const say=(ku,title,sub,body,end)=>{$('#h-ku').src=KU(ku);$('#h-ku').dataset.pose=ku;put('#h-title',title);put('#h-sub',sub);$('#h-body').innerHTML=body;$('#h-end').innerHTML=end};
  if(n===0){
-  say('desk','안녕하세요!\n등교 에이전트 쿠예요','출발역과 수업 시간표를 알려주시면\n몇 시에 집에서 나갈지 계산해드려요.',`<ul class="h-can"><li><b>내릴 역</b>건대입구와 어린이대공원 중 추천</li><li><b>타는 칸</b>덜 붐비고 계단이 가까운 칸 추천</li><li><b>출발 알림</b>나갈 시간이 되면 폰으로 알림</li></ul>`,button('h-go','시작하기',true));
+  say('desk','안녕하세요!\n등교 에이전트 쿠예요','출발역과 수업 시간표를 알려주시면\n몇 시에 집에서 나갈지 계산해드려요.',`<ul class="h-can"><li><b>내릴 역</b><span>건대입구와 어린이대공원 중 추천<small>예: 어린이대공원역에서 내리기</small></span></li><li><b>타는 칸</b><span>덜 붐비고 계단이 가까운 칸 추천<small>예: 6번 칸 첫 번째 문</small></span></li><li><b>출발 알림</b><span>나갈 시간이 되면 폰으로 알림<small>예: 출발 10분 전</small></span></li></ul>`,button('h-go','시작하기',true));
   $('#h-go').onclick=()=>{useMine();ask(1)};
  }
  if(n===1){
@@ -4259,7 +4267,7 @@ function ask(n){
   const first=departures(sec(),3)[0];
   if(first){
    const {e,b}=first;
-   say('yay','이때 나가면 돼요!',`${dayWord(e)} ${e.start} ${e.name}`,`<div class="h-answer"><strong>${hm(b.go)}</strong><span>집에서 출발</span><ol class="trail">${trail([['집',b.go],[TRIP.start,b.legs[0].leave],[b.goal,b.arrive],[e.place?place(e.place).name:'학교',b.campus]])}</ol></div>`,button('h-bell','출발 알림 받기',true)+button('h-done','첫 화면 보기'));
+   say('yay','이때 나가면 돼요!',`${sampled()?'예시 시간표로 계산했어요.\n':''}${dayWord(e)} ${e.start} ${e.name}`,`<div class="h-answer"><strong>${hm(b.go)}</strong><span>집에서 출발</span><ol class="trail">${trail([['집',b.go],[TRIP.start,b.legs[0].leave],[b.goal,b.arrive],[e.place?place(e.place).name:'학교',b.campus]])}</ol></div>`,button('h-bell','출발 알림 받기',true)+button('h-done','첫 화면 보기'));
    $('#h-bell').onclick=()=>{finish();$('#a-open').click()};
   }else say('rest','준비가 끝났어요!','다음 수업이 다가오면\n나갈 시각을 알려드릴게요.','',button('h-done','첫 화면 보기',true));
   $('#h-end').insertAdjacentHTML('beforeend','<button type="button" class="h-link" id="h-more">수업 더 넣기</button>');
