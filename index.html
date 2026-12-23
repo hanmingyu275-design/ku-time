@@ -2586,7 +2586,7 @@ function coverageNote(){
  const pin=selectedTrain;
  const warning=dataWarning(sec());
  const value=pin?.detached?'마지막으로 받은 위치예요 · 다시 확인하고 있어요':
-  pin?.slot?'시간표 위치예요 · 실제와 다를 수 있어요':
+  pin?.slot?'시간표대로 달릴 때의 위치예요':
   pin&&(failed||pin.missing||sec()-pin.located>180)?'연결이 늦어요 · 마지막으로 받은 위치예요':
   pin?.expressHint?pin.expressHint:
   pin?.comparison?pin.comparison:
