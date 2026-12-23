@@ -2937,7 +2937,7 @@ function updateStatus(){
 }
 let pending=false,emptyRetry,activeRequest;
 const recentPackets=new Map();
-const API_BASE='',canLive=()=>!!API_BASE&&!window.demoOn;
+const API_BASE='https://ku-time.vercel.app',canLive=()=>!!API_BASE&&!window.demoOn;
 async function askServer(line,signal){
  const now=()=>Math.floor(Date.now()/1000);let data=null;
  if(canLive())try{
