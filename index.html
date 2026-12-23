@@ -942,7 +942,7 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 .sheet .hint{white-space:pre-line;word-break:keep-all;line-height:1.6}#a-note{margin:12px 0 2px;text-align:center;font-size:14px}
 /* 읽기 쉬운 최소 크기와 손가락 크기 */
 #c-goals small,#c-goals .w,#k-note,#r-note,.c-tabs span{font-size:13px}#c-goals i{font-size:12.5px}#k-list small{font-size:12.5px;letter-spacing:-.05em}#week-grid button small{font-size:12px}#line-picker small{font-size:12.5px}
-#direction-switch small{font-size:12px}:is(#direction-switch button,#browse,#close-picker){position:relative}:is(#direction-switch button,#browse)::after{content:"";position:absolute;inset:-7px 0}#close-picker{width:44px!important;height:44px!important}#line-picker [data-pick]{min-height:46px}
+#direction-switch small{font-size:12px}@media(max-width:610px){header #direction-switch button{height:36px}}:is(#direction-switch button,#browse,#close-picker){position:relative}:is(#direction-switch button,#browse)::after{content:"";position:absolute;inset:-6px 0}#close-picker{width:44px!important;height:44px!important}#line-picker [data-pick]{min-height:46px}
 #h-next{flex:none;min-height:48px;padding:0 20px;border-radius:24px;background:var(--sun);color:#1d1900;font-size:16px;font-weight:800;white-space:nowrap}#h-next[hidden],.near[hidden]{display:none}
 #hero[data-state=none] .hero-end:has(#h-next:not([hidden])){flex-direction:column;align-items:stretch;gap:14px}#ride.bare{flex:none;padding-bottom:10px}#ride.bare #r-scroll{display:none}
 #f-start::placeholder{color:#7d9488;opacity:1}::selection{background:#ffe48a;color:#10261c}:is(#home,.sheet) input{caret-color:var(--ku)}
@@ -1279,7 +1279,7 @@ function reading(v,t){
   if(!inDirection(v))holdReading(v);
   else showReading(v);
  }
- const accessible=title+(v.loads?' · '+v.loads.map((c,i)=>(i+1)+'호차 '+c.toFixed(v.digits)+'%').join(', '):'');
+ const accessible=title+(v.loads?' · '+v.loads.map((c,i)=>(i+1)+'번 칸 '+c.toFixed(v.digits)+'%').join(', '):'');
  if(v.el.title===title&&v.lastAccessible===accessible)return;
  v.lastAccessible=accessible;
  v.el.title=title;
@@ -1862,7 +1862,7 @@ function coachGuide(available){
  if(model.childElementCount!==count){
   model.replaceChildren(...Array.from({length:count},(_,i)=>{
    const car=document.createElement('span');
-   car.innerHTML='<i></i><small>'+(i+1)+'호</small>';
+   car.innerHTML='<i></i><small>'+(i+1)+'번</small>';
    return car;
   }));
  }
@@ -1943,18 +1943,18 @@ function showReading(v){
  const best=shown.flatMap((x,i)=>x===low?[i+1]:[]);
  const gap=known.length?+spread.toFixed(v.digits):0;
  if(known.length===shown.length&&known.length>1){
-  const label=best.length<=2?best.join('·')+'호차':best.length+'개 칸';
+  const label=best.length<=2?best.join('·')+'번 칸':best.length+'개 칸';
   v.comparison=gap===0?'모든 칸의 혼잡도가 같아요':
-    gap<5?'칸별 차이가 작아요 · 최대 '+gap+'%p':
-    '가장 여유로운 칸 '+label+' · 최대 '+(v.live?'':'약 ')+gap+'%p 차이';
+    gap<5?'칸별 혼잡도가 비슷해요':
+    label+'이 가장 여유로워요';
  }
  // Show an actual destination when known. The public feed does not specify
  // how the sensor channels map to platform door numbers.
  const dest=v.dest&&v.dest.length<=7&&v.dest!==leg.from?v.dest+'행':'';
  if(dest&&gap>=5&&best.length<=2&&!v.live)
-  v.comparison=dest+' · 여유 '+best.join('·')+'호차 · 약 '+gap+'%p 차이';
+  v.comparison=dest+' · '+best.join('·')+'번 칸이 가장 여유로워요';
  if(v.basis==='직전 구간 기록'&&gap>=5&&best.length<=2)
-  v.comparison='직전 구간 · '+best.join('·')+'호차가 가장 여유로웠어요';
+  v.comparison='직전 구간 · '+best.join('·')+'번 칸이 가장 여유로웠어요';
  coverageNote();
  compartments.replaceChildren(...values.map((load,i)=>{
   const cell=document.createElement('span'), label=document.createElement('small'), value=document.createElement('b');
@@ -1963,7 +1963,7 @@ function showReading(v){
   cell.style.setProperty('--load',fill);
   cell.style.setProperty('--ink',ink);
   cell.style.setProperty('--level',Math.min(100,Math.max(0,load||0))+'%');
-  label.textContent=(i+1)+'호';
+  label.textContent=(i+1)+'번';
   value.textContent=load==null?'–':load.toFixed(v.digits)+'%';
   cell.append(label,value);
   if(!reduced&&Number.isFinite(before[i])&&Math.abs(shown[i]-before[i])>=5)
