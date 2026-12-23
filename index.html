@@ -939,6 +939,7 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 #hero[data-state=soon] #a-open{color:#ffd23f}#hero[data-state=late] #a-open{color:var(--red)}#hero[data-state=none] #a-open{display:none}
 #a-list{list-style:none;margin:12px 0;padding:0}#a-list li{display:flex;align-items:baseline;gap:10px;padding:10px 14px;margin-top:6px;border-radius:14px;background:var(--bg);font-size:15px;color:var(--sub)}#a-list b{color:var(--ink);font-size:19px}#a-list span{margin-left:auto;font-size:14px}#a-set[hidden]{display:none}
 #alarm .full{width:100%;margin:4px 0 10px}
+.sheet .hint{white-space:pre-line;word-break:keep-all;line-height:1.6}#a-note{margin:12px 0 2px;text-align:center;font-size:14px}
 </style>
 <meta name="author" content="지하철 눈치게임 · 서울시 · 서울교통공사 · 코레일">
 </head>
@@ -1037,7 +1038,7 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 <dialog class="sheet" id="scan" aria-labelledby="scan-title"><header><h2 id="scan-title">내 시간표 넣기</h2><button type="button" class="x" aria-label="닫기">×</button></header>
  <div id="x-pick">
   <label class="c-btn go up">시간표 캡처 올리기<input id="x-file" type="file" accept="image/*"></label>
-  <p class="hint">에브리타임 시간표 화면을 캡처해서 올리면 요일과 시각을 채워요. 사진은 밖으로 보내지 않아요.</p>
+  <p class="hint">에브리타임 시간표 화면을 캡처해서 올리면 요일과 시각을 채워요.<br>사진은 밖으로 보내지 않아요.</p>
   <button type="button" class="c-btn full" id="x-hand">직접 입력</button>
  </div>
  <div id="x-result" hidden>
@@ -1076,7 +1077,7 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 </form></dialog>
 <dialog class="sheet" id="campus" aria-labelledby="campus-title"><header><h2 id="campus-title">캠퍼스 길찾기</h2><button type="button" class="x" aria-label="닫기">×</button></header>
  <label class="hint">건물<select id="m-place"></select></label><div id="m-map"></div><div id="m-info"></div>
- <p class="hint">승강장에서 출구까지 2분, 건물 안 1분을 더한 예상 시간이에요. 공사나 신호 대기는 빠져 있어요.<br>지도 © OpenStreetMap contributors · 건물 위치 건국대 캠퍼스맵</p>
+ <p class="hint">승강장에서 출구까지 2분, 건물 안 1분을 더한 예상 시간이에요.<br>공사나 신호 대기는 빠져 있어요.<br>지도 © OpenStreetMap contributors · 건물 위치 건국대 캠퍼스맵</p>
 </dialog>
 <dialog class="sheet" id="log" aria-labelledby="log-title"><header><h2 id="log-title">등교 기록</h2><button type="button" class="x" aria-label="닫기">×</button></header>
  <div id="l-days" role="group" aria-label="요일"></div><div id="l-card"></div><div id="l-past"></div><p class="hint" id="l-sum"></p>
@@ -3808,7 +3809,7 @@ function drawWeek(){
  for(const e of week)html+=`<button type="button" data-id="${safe(e.id)}" class="${e.kind==='수업'?'':'work'} ${firstOf(e.day)===e?'first':''}" style="grid-column:${e.day+1};grid-row:${row(minutes(e.start))}/${row(minutes(e.end))}"><b data-name="${safe(e.name)}">${safe(e.name)}</b><small>${e.start}</small>${e.place?`<small>${safe(place(e.place).name)}</small>${e.room?`<small>${safe(e.room)}호</small>`:''}`:''}</button>`;
  drawSpecial(t);
  const grid=$('#week-grid');grid.style.gridTemplateRows=`auto repeat(${(hi-lo)/10},8.5px)`;grid.innerHTML=html;fitNames();
- put('#week-hint',`요일 아래 시각에 집에서 출발하면 돼요. 일정을 누르면 수정할 수 있어요.`);
+ put('#week-hint',`요일 아래 시각에 집에서 출발하면 돼요.\n일정을 누르면 수정할 수 있어요.`);
 }
 $('#week-grid').onclick=e=>{const b=e.target.closest('[data-id]');if(b)editItem(week.find(x=>x.id===b.dataset.id))};
 new ResizeObserver(fitNames).observe($('#week-grid'));document.fonts?.ready.then(fitNames);
@@ -3882,9 +3883,9 @@ function drawAlarm(){
  const before=+$('#a-before').value,list=departures(sec());
  setHTML('#a-list',list.slice(0,3).map(({e,b})=>`<li>${safe(dayWord(e))}<b>${hm(b.go-before*60)}</b><span>${hm(b.go)} 출발</span></li>`).join(''));
  $('#a-add').disabled=!list.length;
- put('#a-note',list.length?`앞으로 등교하는 날 ${list.length}번의 알림을 한꺼번에 넣어요. 시간표나 출발역을 바꾸면 캘린더의 예전 일정을 지우고 다시 넣어 주세요.`:'알림을 넣을 등교 일정이 없어요.');
+ put('#a-note',list.length?`앞으로 등교하는 날 ${list.length}번의 알림을 넣어요.\n시간표를 바꾸면 지우고 다시 넣어 주세요.`:'알림을 넣을 등교 일정이 없어요.');
 }
-$('#a-open').onclick=()=>{$('#a-set').hidden=false;$('#a-mine').hidden=true;drawAlarm();if(!mineOn){$('#a-set').hidden=true;$('#a-mine').hidden=false;put('#a-note','내 시간표를 넣으면 출발 시각에 맞춰 폰으로 알려줘요. 앱을 꺼도 울려요.')}$('#alarm').showModal()};
+$('#a-open').onclick=()=>{$('#a-set').hidden=false;$('#a-mine').hidden=true;drawAlarm();if(!mineOn){$('#a-set').hidden=true;$('#a-mine').hidden=false;put('#a-note','내 시간표를 넣으면 출발 시각에 맞춰 알려줘요.\n앱을 꺼도 울려요.')}$('#alarm').showModal()};
 $('#a-before').onchange=drawAlarm;
 $('#a-add').onclick=()=>{
  const t=sec(),before=+$('#a-before').value,list=departures(t);if(!list.length)return;
@@ -4007,7 +4008,7 @@ function openScan(){
 }
 async function scanFile(file){
  if(!file)return;put('#x-note','읽는 중이에요');
- const fail='시간표를 찾지 못했어요. 요일과 시각이 모두 보이게 다시 캡처하거나 직접 입력해 주세요.';
+ const fail='시간표를 찾지 못했어요.\n요일과 시각이 모두 보이게 다시 캡처하거나 직접 입력해 주세요.';
  try{
   const bmp=await createImageBitmap(file),small=bmp.width<700,k=Math.min(1,1400/bmp.width,5000/bmp.height),c=document.createElement('canvas');
   c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(bmp,0,0,c.width,c.height);bmp.close();
@@ -4020,8 +4021,8 @@ async function scanFile(file){
    crop.width=Math.round(sw);crop.height=Math.round(sh);crop.getContext('2d').drawImage(c,b.x+b.w*.02,b.y+b.w*.02,sw,sh,0,0,crop.width,crop.height);crop.setAttribute('aria-hidden','true');
    li.innerHTML=`<p data-when="${i}"></p><input data-name="${i}" maxlength="30" aria-label="과목 이름" placeholder="이름 (선택)"><select data-place="${i}" aria-label="건물"></select><button type="button" data-drop="${i}" aria-label="빼기">×</button>`;
    li.prepend(crop);li.querySelector('select').replaceChildren(...placeOptions(true));return li}));
-  put('#x-note',[small?'사진이 작아서 틀릴 수 있어요. 원본 캡처를 올리면 더 정확해요.':'',read.blocks.length>weekday.length?'주말 일정은 넣지 않았어요.':''].filter(Boolean).join(' '));$('#x-top').value='9';$('#x-pick').hidden=true;$('#x-result').hidden=false;scanTimes();$('#scan').scrollTop=0;
- }catch{put('#x-note','이 사진은 열 수 없어요. 캡처한 화면(PNG, JPG)을 올려 주세요.')}
+  put('#x-note',[small?'사진이 작아서 틀릴 수 있어요.\n원본 캡처를 올리면 더 정확해요.':'',read.blocks.length>weekday.length?'주말 일정은 넣지 않았어요.':''].filter(Boolean).join(' '));$('#x-top').value='9';$('#x-pick').hidden=true;$('#x-result').hidden=false;scanTimes();$('#scan').scrollTop=0;
+ }catch{put('#x-note','이 사진은 열 수 없어요.\n캡처한 화면(PNG, JPG)을 올려 주세요.')}
 }
 const clock=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 function scanTimes(){
@@ -4125,9 +4126,9 @@ function drawPush(word=''){
  $('#a-push').hidden=!can||on;$('#a-off').hidden=!on||!mineOn;$('#a-add').classList.toggle('go',!can&&!on);$('#a-add').hidden=on;$('#a-push').disabled=$('#a-off').disabled=pushBusy;
  if(!mineOn)return;
  if(word)put('#a-note',word);
- else if(on)put('#a-note','알림이 켜져 있어요. 시간표나 출발역을 바꾸면 알림 시각도 따라 바뀌어요.');
- else if(can)put('#a-note','앱을 꺼도 알림이 와요. 시간표나 출발역을 바꾸면 알림 시각도 따라 바뀌어요.');
- else if(apple&&!installed&&pushKey)put('#a-note','아이폰은 공유 단추 → 홈 화면에 추가한 뒤 그 아이콘으로 열면 앱 알림을 켤 수 있어요. 지금은 폰 캘린더에 넣을 수 있어요.');
+ else if(on)put('#a-note','알림이 켜져 있어요.\n시간표를 바꾸면 알림 시각도 바뀌어요.');
+ else if(can)put('#a-note','앱을 꺼도 알림이 와요.\n시간표를 바꾸면 알림 시각도 바뀌어요.');
+ else if(apple&&!installed&&pushKey)put('#a-note','아이폰에서 앱 알림을 받으려면\n① 공유 단추 → 홈 화면에 추가\n② 새로 생긴 아이콘으로 열기');
 }
 async function askKey(){if(pushKey)return;try{pushKey=(await (await fetch(API_BASE+'/api/alert',{credentials:'omit'})).json()).key||''}catch{}}
 async function syncPush(first=false){
@@ -4152,7 +4153,7 @@ $('#a-push').onclick=async()=>{
   pushOn=+$('#a-before').value;ok=await syncPush(true);
  }catch{}
  pushBusy=false;if(!ok)pushOn=null;save('ku.push',pushOn);
- drawPush(ok?'알림을 켰어요. 잠시 뒤 확인 알림이 하나 와요.':'알림을 켜지 못했어요. 잠시 뒤 다시 누르거나 폰 캘린더에 넣어 주세요.');
+ drawPush(ok?'알림을 켰어요.\n잠시 뒤 확인 알림이 하나 와요.':'알림을 켜지 못했어요.\n잠시 뒤 다시 누르거나 폰 캘린더에 넣어 주세요.');
 };
 $('#a-off').onclick=async()=>{
  pushBusy=true;drawPush('알림을 끄고 있어요…');
