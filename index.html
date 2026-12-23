@@ -1114,8 +1114,8 @@ const availableIDs=Object.keys(lines).map(Number);
 const lineName=n=>network[n].name||n+'호선';
 for(const n of availableIDs)if(network[n].color)colors[n]=network[n].color;
 const picker=$('#line-picker'),pickButton=$('#browse');
-let SHOWS_LIVE=false;
-const lineFeed=n=>!lineIDs.includes(n)?'노선도':!SHOWS_LIVE?[1092,1094,1032].includes(n)?'노선도':'시간표':[4,5,7].includes(n)?'위치 · 혼잡도':'위치';
+const API_BASE='https://ku-time.vercel.app',canLive=()=>!!API_BASE&&!window.demoOn;let SHOWS_LIVE=false;
+const lineFeed=n=>!lineIDs.includes(n)?'노선도':[1092,1094,1032].includes(n)?'노선도':!canLive()?'시간표':[4,5,7].includes(n)?'위치 · 혼잡도':'위치';
 function lineChoice(n){
  return '<button type="button" data-pick="'+n+'" style="--tint:'+colors[n]+'"><i></i><span>'+lineName(n)+'<small'+([4,5,7].includes(n)&&SHOWS_LIVE?' class="both"':'')+'>'+lineFeed(n)+'</small></span></button>';
 }
@@ -1143,6 +1143,8 @@ document.addEventListener('keydown',e=>{
  }
 });
 function updatePicker(n){
+ document.querySelectorAll('[data-pick]').forEach(b=>{const feed=b.querySelector('small'),k=+b.dataset.pick;if(feed){feed.textContent=lineFeed(k);feed.classList.toggle('both',canLive()&&[4,5,7].includes(k))}});
+ $('#picker-note').textContent=canLive()?'실시간 정보가 없으면 지하철 시간표 위치와 평소 혼잡도로 보여줘요.':'예시는 지하철 시간표 위치와 평소 혼잡도로 보여줘요.';
  document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pick===n));
  pickButton.firstElementChild.textContent=lineName(n);
 
@@ -2937,7 +2939,6 @@ function updateStatus(){
 }
 let pending=false,emptyRetry,activeRequest;
 const recentPackets=new Map();
-const API_BASE='https://ku-time.vercel.app',canLive=()=>!!API_BASE&&!window.demoOn;
 async function askServer(line,signal){
  const now=()=>Math.floor(Date.now()/1000);let data=null;
  if(canLive())try{
