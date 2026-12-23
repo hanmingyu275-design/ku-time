@@ -1,1 +1,1 @@
-{"name": "지하철 타KU", "short_name": "지하철 타KU", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e8f7ea", "theme_color": "#0f7a50", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "지하철 타KU", "short_name": "지하철 타KU", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e8f7ea", "theme_color": "#eaf8ec", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

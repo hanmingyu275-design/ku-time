@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f1f6f2">
+<meta name="theme-color" content="#eaf8ec">
 <script>{const R=Date,start=R.now(),at=R.parse('2026-12-24T07:00:00+09:00');let shift=0;
 window.demoClock=on=>{window.demoOn=on;shift=on?at-start:0};
 let own=false;try{own=JSON.parse(localStorage.getItem('ku.example'))==='mine'}catch{}
@@ -12,7 +12,7 @@ window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="지하철 타KU">
 <meta name="description" content="수업 시간표에 맞춰 집에서 나갈 시각을 알려주는 건국대생 등교 앱">
-<meta property="og:title" content="학교 갈 시간이쿠나"><meta property="og:description" content="몇 시에 집에서 나가야 할까? 건국대생 등교 앱"><meta property="og:image" content="https://hanmingyu275-design.github.io/ku-time/icon.png">
+<meta property="og:title" content="학교 갈 시간이쿠나"><meta property="og:description" content="몇 시에 집에서 나가야 할까? 건국대생 등교 앱"><meta property="og:image" content="https://hanmingyu275-design.github.io/ku-time/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://hanmingyu275-design.github.io/ku-time/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <title>학교 갈 시간이쿠나 - 지하철 타KU</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="icon" href="data:,">
@@ -988,6 +988,17 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 @keyframes ku-snap{0%,60%,100%{transform:none}66%{transform:scale(1.07)}74%{transform:scale(.97)}}}
 .h-can small{display:block;margin-top:1px;font-size:13.5px;font-weight:600;color:var(--ku)}#demo-own{position:relative;margin-left:6px;color:var(--ku);font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px}#demo-own::after{content:"";position:absolute;inset:-14px -8px}
 @media(max-height:620px){.h-can li{padding:7px 0}.h-can small{font-size:13px}}
+/* 창: 폰에서는 모두 아래에서 올라온다 */
+.sheet{padding:20px}.sheet h2{font-size:23px}.sheet select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b6358' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px}
+.sheet :is(input,select){height:48px;padding-left:14px;border-radius:14px;border-color:#b4c8bc}.sheet .check input{height:22px;padding:0}.sheet ::placeholder{color:#6f877b;opacity:1}.sheet .c-btn{min-height:50px;border-radius:14px;font-size:16px}
+#item #i-del[hidden]+.c-btn{grid-column:1/-1}#i-del{background:#fdeceb;color:var(--red)}
+@media(max-width:700px){.sheet,#week,#campus{width:100%;max-width:100%;margin:auto 0 0;max-height:calc(100dvh - 36px);border-radius:26px 26px 0 0;padding:0 20px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sheet header{position:sticky;top:0;z-index:5;margin:0 -20px 8px;padding:22px 20px 8px;background:var(--card);touch-action:none}.sheet header::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#cddbd2}
+.sheet[open]{animation:sheet-up .32s cubic-bezier(.16,1,.3,1)}@keyframes sheet-up{from{transform:translateY(100%)}}#week{padding-inline:14px}#week header{margin-inline:-14px}}
+.sheet::backdrop{animation:dim .25s ease-out}@keyframes dim{from{opacity:0}}
+#toast{position:fixed;inset:auto 0 calc(84px + env(safe-area-inset-bottom));z-index:9500;width:max-content;max-width:calc(100% - 32px);margin:0 auto;padding:0 18px;border:0;border-radius:16px;background:#10261c;color:#fff;font:700 15px/1.4 Pretendard,system-ui,sans-serif;display:none;align-items:center;gap:8px;min-height:50px;box-sizing:border-box;box-shadow:0 6px 20px #0a211840}#toast.on{display:flex}#toast span{padding:10px 0;word-break:keep-all}#toast button{min-height:50px;padding:0 6px 0 10px;color:var(--sun,#ffd84d);font-weight:800;white-space:nowrap}#toast button[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){#toast.on{animation:h-toast .3s cubic-bezier(.16,1,.3,1)}@keyframes h-toast{from{transform:translateY(16px)}}:is(.c-btn,.c-tabs button,#a-open,#h-next,#c-goals button,#c-open){transition:transform .12s ease-out}:is(.c-btn,.c-tabs button,#a-open,#h-next,#c-goals button,#c-open):active{transform:scale(.97)}}
+@media(prefers-reduced-motion:reduce){.sheet[open],.sheet::backdrop{animation:none}}
 </style>
 <meta name="author" content="지하철 눈치게임 · 서울시 · 서울교통공사 · 코레일">
 </head>
@@ -1098,13 +1109,13 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 </dialog>
 <dialog class="sheet" id="item" aria-labelledby="item-title"><header><h2 id="item-title">일정</h2><button type="button" class="x" aria-label="닫기">×</button></header>
 <form method="dialog">
- <label class="wide">이름<input id="i-name" maxlength="30" required></label>
+ <label class="wide">이름<input id="i-name" maxlength="30" placeholder="예: 마케팅원론" enterkeyhint="done" required></label>
  <label>종류<select id="i-kind"><option>수업</option><option>근로</option><option>기타</option></select></label>
  <label>요일<select id="i-day"><option value="1">월</option><option value="2">화</option><option value="3">수</option><option value="4">목</option><option value="5">금</option></select></label>
  <label>시작<input id="i-start" type="time" min="07:00" max="22:00" required></label>
  <label>종료<input id="i-end" type="time" min="07:00" max="23:00" required></label>
  <label>건물<select id="i-place"></select></label>
- <label>강의실<input id="i-room" maxlength="10"></label>
+ <label>강의실<input id="i-room" maxlength="10" placeholder="선택" enterkeyhint="done"></label>
  <p class="hint wide" id="i-error" role="alert"></p>
  <button type="button" class="c-btn" id="i-del">삭제</button><button class="c-btn go">저장</button>
 </form></dialog>
@@ -3874,15 +3885,30 @@ function editItem(e){
  for(const k of ['name','kind','day','start','end','place','room'])$('#i-'+k).value=v[k];
  $('#item').showModal();
 }
+// 저장·삭제가 됐는지 짧게 알려주고, 지운 것은 바로 되돌릴 수 있게 한다
+const toastBox=document.createElement('div');toastBox.id='toast';toastBox.setAttribute('role','status');toastBox.innerHTML='<span></span><button type="button" hidden>되돌리기</button>';document.body.append(toastBox);if(toastBox.showPopover)toastBox.popover='manual';
+let toastTimer=0;
+// 창이 떠 있으면 바깥 단추는 눌리지 않으므로 알림을 맨 위 창 안으로 옮긴다
+function placeToast(){
+ if(toastBox.showPopover)try{toastBox.hidePopover()}catch{}
+ (document.querySelector('#item:modal,#day:modal')||document.querySelector('dialog:modal')||document.body).append(toastBox);
+ if(toastBox.showPopover)toastBox.showPopover();
+}
+function toast(text,undo){
+ clearTimeout(toastTimer);placeToast();
+ toastBox.classList.add('on');toastBox.firstChild.textContent=text;const b=toastBox.lastChild,hide=()=>{toastBox.classList.remove('on');if(toastBox.hidePopover)try{toastBox.hidePopover()}catch{}};
+ b.hidden=!undo;b.onclick=()=>{undo?.();hide()};toastTimer=setTimeout(hide,undo?6000:2400);
+}
 function changedWeek(){save('ku.week',week);save('ku.special',special);logs=logs.filter(l=>l.actual||l.at<sec());drawWeek();commute()}
 $('#item form').onsubmit=ev=>{
  const v={id:editing?.id||'n'+Date.now(),day:+$('#i-day').value,start:$('#i-start').value,end:$('#i-end').value,name:$('#i-name').value.trim(),kind:$('#i-kind').value,place:+$('#i-place').value,room:$('#i-room').value.trim()};
  const clash=week.find(e=>e.id!==v.id&&e.day===v.day&&e.start<v.end&&v.start<e.end);
  const error=!v.name?'일정 이름을 입력해 주세요.':v.start>=v.end?'종료 시각은 시작 시각보다 늦어야 해요.':clash?`${clash.name}(${clash.start}~${clash.end}) 일정과 겹쳐요.`:'';
  if(error){ev.preventDefault();put('#i-error',error);return}
- week=[...week.filter(e=>e.id!==v.id),v];changedWeek();
+ const added=!editing;week=[...week.filter(e=>e.id!==v.id),v];changedWeek();toast(added?`${DAYS[v.day]}요일에 넣었어요`:'저장했어요');
 };
-$('#i-del').onclick=()=>{week=week.filter(e=>e!==editing);special=special.filter(x=>x.event!==editing.id);$('#item').close();changedWeek()};
+$('#i-start').addEventListener('change',()=>{const a=minutes($('#i-start').value);if($('#i-start').value&&(!$('#i-end').value||$('#i-end').value<=$('#i-start').value)){const m=Math.min(a+90,1380);$('#i-end').value=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}); // 끝나는 시각을 1시간 30분 뒤로 맞춰 준다
+$('#i-del').onclick=()=>{const was=[week,special];week=week.filter(e=>e!==editing);special=special.filter(x=>x.event!==editing.id);$('#item').close();changedWeek();toast('일정을 지웠어요',()=>{[week,special]=was;changedWeek()})};
 $('#w-add').onclick=()=>editItem();
 // ── 휴강·시험·방학: 시간표는 그대로 두고 그 날짜만 바꾼다 ──
 const shortDate=s=>`${+s.slice(5,7)}/${+s.slice(8)}(${DAYS[new Date(s+'T00:00:00Z').getUTCDay()]})`;
@@ -3894,7 +3920,7 @@ function drawSpecial(t){
   const [tag,text]=x.type==='rest'?['방학',`${shortDate(x.from)} ~ ${shortDate(x.to)}`]:x.type==='cancel'?['휴강',`${shortDate(x.from)} ${e?e.start+' '+e.name:'하루 전체'}`]:['시험',`${shortDate(x.from)} ${x.start} ${x.name}`];
   return `<li class="${x.type}"><b>${tag}</b><span>${safe(text)}</span><button type="button" data-undo="${safe(x.id)}" aria-label="${safe(tag+' '+text)} 삭제">×</button></li>`}).join('');
 }
-$('#s-list').onclick=e=>{const id=e.target.dataset.undo;if(id){special=special.filter(x=>x.id!==id);changedWeek()}};
+$('#s-list').onclick=e=>{const id=e.target.dataset.undo;if(id){const was=special;special=special.filter(x=>x.id!==id);changedWeek();toast('지웠어요',()=>{special=was;changedWeek()})}};
 function dayFields(){
  const type=$('#d-type').value,date=$('#d-from').value;
  document.querySelectorAll('#day [data-for]').forEach(e=>{e.hidden=e.dataset.for!==type;e.querySelectorAll('input,select').forEach(i=>{i.disabled=e.hidden})});
@@ -3922,7 +3948,7 @@ $('#day form').onsubmit=ev=>{
   if(!error&&(!x.start||!x.end||x.start>=x.end))error='종료 시각은 시작 시각보다 늦어야 해요.';
  }
  if(error){ev.preventDefault();put('#d-error',error);return}
- special=[...special.filter(s=>s.to>=today),x];changedWeek();
+ special=[...special.filter(s=>s.to>=today),x];changedWeek();toast('저장했어요');
 };
 // ── 출발 알림: 폰 캘린더에 넣으면 앱을 켜지 않아도 울린다 ──
 const departures=(t,n=10)=>upcoming(t,n).map(e=>({e,p:choose(plan(TRIP,t,e),t)})).filter(({p})=>p.best&&!p.late&&p.best.go>t).map(({e,p})=>({e,b:p.best}));
@@ -3962,7 +3988,14 @@ $('#m-map').onclick=e=>{const g=e.target.closest('[data-no]');if(g)drawCampus(+g
 $('#m-place').onchange=e=>drawCampus(+e.target.value);
 const sheets={week:drawWeek,campus:()=>drawCampus(planned?.target.place||ASSUMED),log(){for(const e of upcoming(sec(),5))remember(choose(plan(TRIP,sec(),e),sec()),sec());logDay=autoDay(sec());drawLog()}};
 document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>{sheets[b.dataset.sheet]();$('#'+b.dataset.sheet).showModal()});
-document.querySelectorAll('.sheet').forEach(d=>{d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})});
+document.querySelectorAll('.sheet').forEach(d=>{
+ d.addEventListener('close',()=>{if(d.contains(toastBox)&&toastBox.classList.contains('on'))placeToast()});
+ let y0=null,dy=0;const head=d.querySelector('header'); // 폰에서는 창 윗부분을 아래로 밀어 닫는다
+ head.addEventListener('touchstart',e=>{y0=innerWidth<=700&&!e.target.closest('button')?e.touches[0].clientY:null;dy=0},{passive:true});
+ head.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);d.style.transform=dy?`translateY(${dy}px)`:''},{passive:true});
+ head.addEventListener('touchend',()=>{if(y0===null)return;y0=null;d.style.transform='';if(dy>80)d.close()});
+ head.addEventListener('touchcancel',()=>{y0=null;d.style.transform=''});
+ d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})});
 // ── 시간표 캡처 읽기: 사진은 이 기기 안에서만 다룬다. 글자는 읽지 않고, 칠해진 칸의 위치로 요일과 시각을 구한다 ──
 const middle=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
 // 일정한 간격으로 놓인 선을 찾는다. 가려져서 빠진 선이 있어도 되지만, 빠진 만큼 점수를 깎는다
@@ -4094,7 +4127,7 @@ $('#x-save').onclick=()=>{
   return g.list.map((b,k)=>({id:`x${stamp}-${i}-${k}`,day:b.day,start:clock(top+b.from),end:clock(top+b.to),name,kind:'수업',place,room:''}))});
  if(!next.length){put('#x-note','저장할 수업이 없어요.');return}
  if(next.some(e=>e.start<'07:00'||e.end>'23:00')){put('#x-note','맨 윗줄 시각을 확인해 주세요.');return}
- week=next;special=special.filter(x=>x.type!=='cancel'||!x.event);changedWeek();$('#scan').close();
+ week=next;special=special.filter(x=>x.type!=='cancel'||!x.event);changedWeek();$('#scan').close();toast(`과목 ${n}개를 넣었어요`);
 };
 $('#w-scan').onclick=()=>{$('#week').close();openScan()};
 // ── 설정 ──
@@ -4109,6 +4142,7 @@ $('#trip form').onsubmit=()=>{
  for(const [k,max] of [['front',60],['back',60],['spare',60]])TRIP[k]=clamp(Math.round(+$('#t-'+k).value)||0,0,max);
  TRIP.pace=+$('#t-pace').value;
  save('ku.trip2',TRIP);logs=logs.filter(l=>l.actual||l.at<sec());commute();
+ toast('저장했어요');
 };
 // ── 출발역: 적는 순간 다시 계산한다 ──
 $('#stations').replaceChildren(...[...STATIONS].sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(([s,n])=>{const o=new Option(n.map(lineText).join(' · '),s);return o}));
@@ -4221,7 +4255,9 @@ $('#a-off').onclick=async()=>{
 };
 $('#a-before').addEventListener('change',()=>{if(pushOn!==null){pushOn=+$('#a-before').value;save('ku.push',pushOn);syncPush()}drawPush()});
 $('#a-open').addEventListener('click',async()=>{if(pushOn!==null){$('#a-before').value=pushOn;drawAlarm()}drawPush();await askKey();drawPush()});
-if(canPush){if(pushOn!==null)navigator.serviceWorker.register('sw.js').catch(()=>{});setInterval(()=>{if(!document.hidden)syncPush()},8000)}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{}); // 인터넷이 끊겨도 열리게 화면을 저장해 둔다
+addEventListener('offline',()=>toast('인터넷이 끊겨서 시간표로 계산해요'));
+if(canPush){setInterval(()=>{if(!document.hidden)syncPush()},8000)}
 
 markSample();noteDemo();globalThis.afterReady=noteDemo;ready=true;
 // ── 처음 설정 ── 처음 온 사람에게 하나씩 물어보고 바로 답을 보여준다

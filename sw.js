@@ -18,7 +18,23 @@ async function book(s){
  for(const at of Object.keys(s.ids))if(drop.includes(at)||+at<t-3600)delete s.ids[at];
  await write(s);
 }
-addEventListener('install',()=>skipWaiting());
+// 지하철에서 인터넷이 끊겨도 열리게, 화면은 새것을 먼저 받고 안 되면 저장해 둔 것을 쓴다
+const PAGE='ku-page';
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(PAGE).then(c=>c.add('./')).catch(()=>{}))});
+addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=='GET')return;
+ if(e.request.mode==='navigate'&&u.origin===location.origin)e.respondWith((async()=>{
+  const c=await caches.open(PAGE),old=()=>c.match('./');
+  const fresh=fetch(e.request).then(async r=>{if(r.ok)await c.put('./',r.clone());return r});
+  fresh.catch(()=>{});
+  try{return await Promise.race([fresh,new Promise((_,no)=>setTimeout(no,5000))])}catch{return await old()||fresh}
+ })());
+ else if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith((async()=>{
+  const c=await caches.open(PAGE),hit=await c.match(e.request);if(hit)return hit;
+  const r=await fetch(e.request);if(r.ok||r.type==='opaque')await c.put(e.request,r.clone());return r;
+ })());
+});
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('message',e=>e.waitUntil(alone(async()=>{
  let ok=true;
