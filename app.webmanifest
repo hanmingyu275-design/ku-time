@@ -1,0 +1,1 @@
+{"name": "학교 갈 시간이쿠나", "short_name": "시간이쿠나", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e8f7ea", "theme_color": "#0f7a50", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
