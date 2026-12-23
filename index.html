@@ -1025,7 +1025,7 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 <dialog class="sheet" id="alarm" aria-labelledby="alarm-title"><header><h2 id="alarm-title">출발 알림</h2><button type="button" class="x" aria-label="닫기">×</button></header>
  <div id="a-set"><label class="top">언제 알려줄까요?<select id="a-before"><option value="5">출발 5분 전</option><option value="10" selected>출발 10분 전</option><option value="20">출발 20분 전</option><option value="30">출발 30분 전</option></select></label>
   <ul id="a-list" aria-label="알림이 울릴 시각"></ul>
-  <button type="button" class="c-btn go full" id="a-add">폰 캘린더에 넣기</button></div>
+  <button type="button" class="c-btn go full" id="a-push" hidden>이 폰으로 알림 받기</button><button type="button" class="c-btn full" id="a-off" hidden>알림 끄기</button><button type="button" class="c-btn go full" id="a-add">폰 캘린더에 넣기</button></div>
  <button type="button" class="c-btn go full" id="a-mine" hidden>내 시간표 넣기</button>
  <p class="hint" id="a-note" role="status"></p>
 </dialog>
@@ -3872,7 +3872,7 @@ $('#day form').onsubmit=ev=>{
  special=[...special.filter(s=>s.to>=today),x];changedWeek();
 };
 // ── 출발 알림: 폰 캘린더에 넣으면 앱을 켜지 않아도 울린다 ──
-const departures=t=>upcoming(t,10).map(e=>({e,p:choose(plan(TRIP,t,e),t)})).filter(({p})=>p.best&&!p.late&&p.best.go>t).map(({e,p})=>({e,b:p.best}));
+const departures=(t,n=10)=>upcoming(t,n).map(e=>({e,p:choose(plan(TRIP,t,e),t)})).filter(({p})=>p.best&&!p.late&&p.best.go>t).map(({e,p})=>({e,b:p.best}));
 function calendarFile(list,before,t){
  const utc=s=>new Date(s*1000).toISOString().replace(/[-:]|\.\d+/g,''),esc=s=>s.replace(/[\\;,]/g,'\\$&');
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KU Commute//KO',...list.map(({e,b})=>['BEGIN:VEVENT',`UID:${e.date}@ku-commute`,`DTSTAMP:${utc(t)}`,`DTSTART:${utc(Math.floor(b.go/60)*60)}`,`DTEND:${utc(b.campus)}`,
@@ -4111,6 +4111,58 @@ $('#a-mine').onclick=()=>{$('#alarm').close();$('#s-mine').click()};
 $('#s-mine').onclick=()=>{if(!mineOn)openSample(true);if(!week.length)openScan()};
 function useMine(){if(!mineOn)openSample(true)}
 if(!mineOn)openSample(false);
+// ── 앱이 직접 보내는 알림 ── 켜 두면 시간표·출발역이 바뀔 때마다 예약도 따라 바뀐다
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const apple=/iPhone|iPad/.test(navigator.userAgent),installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let pushKey='',pushOn=load('ku.push',null),pushSig=load('ku.pushsig',''),pushBusy=false; // pushOn: 몇 분 전에 알릴지, 꺼져 있으면 null
+const pushItems=(t,before)=>departures(t,20).map(({e,b})=>({at:Math.floor(b.go/60)*60-before*60,title:`${before}분 뒤 집에서 출발하세요`,body:`${hm(b.go)} 출발 · ${e.start} ${e.name}`})).filter(x=>x.at>t);
+const tellWorker=async data=>{
+ const reg=await navigator.serviceWorker.ready,c=new MessageChannel();
+ return new Promise(ok=>{c.port1.onmessage=e=>ok(e.data);setTimeout(()=>ok(false),20000);reg.active.postMessage(data,[c.port2])});
+};
+function drawPush(word=''){
+ const on=pushOn!==null,can=canPush&&pushKey&&mineOn;
+ $('#a-push').hidden=!can||on;$('#a-off').hidden=!on||!mineOn;$('#a-add').classList.toggle('go',!can&&!on);$('#a-add').hidden=on;$('#a-push').disabled=$('#a-off').disabled=pushBusy;
+ if(!mineOn)return;
+ if(word)put('#a-note',word);
+ else if(on)put('#a-note','알림이 켜져 있어요. 시간표나 출발역을 바꾸면 알림 시각도 따라 바뀌어요.');
+ else if(can)put('#a-note','앱을 꺼도 알림이 와요. 시간표나 출발역을 바꾸면 알림 시각도 따라 바뀌어요.');
+ else if(apple&&!installed&&pushKey)put('#a-note','아이폰은 공유 단추 → 홈 화면에 추가한 뒤 그 아이콘으로 열면 앱 알림을 켤 수 있어요. 지금은 폰 캘린더에 넣을 수 있어요.');
+}
+async function askKey(){if(pushKey)return;try{pushKey=(await (await fetch(API_BASE+'/api/alert',{credentials:'omit'})).json()).key||''}catch{}}
+async function syncPush(first=false){
+ if(pushOn===null||!mineOn||pushBusy&&!first)return true;
+ const t=sec(),sig=JSON.stringify([TRIP,week,special,pushOn,kstDay(t).date]);if(!first&&sig===pushSig)return true;
+ const items=pushItems(t,pushOn);
+ if(first)items.unshift({at:Math.floor(t)+15,title:'출발 알림이 켜졌어요',body:'이 알림이 보이면 잘 되는 거예요'});
+ const ok=await tellWorker({type:'set',items});
+ if(ok){pushSig=sig;save('ku.pushsig',sig)}
+ return ok;
+}
+$('#a-push').onclick=async()=>{
+ // 아이폰은 누른 직후에만 허락을 물을 수 있어 가장 먼저 묻는다
+ const allow=await Notification.requestPermission();
+ if(allow!=='granted'){drawPush('폰 설정에서 이 앱의 알림을 허용해 주세요.');return}
+ pushBusy=true;drawPush('알림을 켜고 있어요…');let ok=false;
+ try{
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const key=Uint8Array.from(atob(pushKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+  await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  pushOn=+$('#a-before').value;ok=await syncPush(true);
+ }catch{}
+ pushBusy=false;if(!ok)pushOn=null;save('ku.push',pushOn);
+ drawPush(ok?'알림을 켰어요. 잠시 뒤 확인 알림이 하나 와요.':'알림을 켜지 못했어요. 잠시 뒤 다시 누르거나 폰 캘린더에 넣어 주세요.');
+};
+$('#a-off').onclick=async()=>{
+ pushBusy=true;drawPush('알림을 끄고 있어요…');
+ try{await tellWorker({type:'off'});await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe()}catch{}
+ pushBusy=false;pushOn=null;pushSig='';save('ku.push',null);save('ku.pushsig','');drawPush('알림을 껐어요.');
+};
+$('#a-before').addEventListener('change',()=>{if(pushOn!==null){pushOn=+$('#a-before').value;save('ku.push',pushOn);syncPush()}drawPush()});
+$('#a-open').addEventListener('click',async()=>{if(pushOn!==null){$('#a-before').value=pushOn;drawAlarm()}drawPush();await askKey();drawPush()});
+if(canPush){if(pushOn!==null)navigator.serviceWorker.register('sw.js').catch(()=>{});setInterval(()=>{if(!document.hidden)syncPush()},8000)}
+
 markSample();$('#demo-note').hidden=mineOn;ready=true;
 
 </script>
