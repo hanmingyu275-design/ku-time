@@ -13,7 +13,7 @@ window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="시간이쿠나">
 <meta name="description" content="수업 시간표에 맞춰 집에서 나갈 시각을 알려주는 건국대생 등교 앱">
 <meta property="og:title" content="학교 갈 시간이쿠나"><meta property="og:description" content="몇 시에 집에서 나가야 할까? 건국대생 등교 앱"><meta property="og:image" content="https://hanmingyu275-design.github.io/ku-time/icon.png">
-<title>학교 갈 시간이쿠나 - 지하철 타쿠</title>
+<title>학교 갈 시간이쿠나 - 지하철 타KU</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="icon" href="data:,">
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
@@ -940,7 +940,7 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 <header>
  <nav aria-label="노선 선택"></nav>
  <div class="mast">
-  <h1>지하철 타쿠</h1>
+  <h1>지하철 타KU</h1>
   <div class="stamp" role="status"><span id="status"></span></div>
  </div>
  <div id="direction-switch" role="group" aria-label="열차 진행 방향" aria-description="한 번 더 누르면 반대 방향으로 바뀌어요.">
@@ -990,7 +990,7 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 </main>
 <div id="commute"><p id="c-full"></p><button type="button" id="c-back">첫 화면으로</button></div>
 <div id="home">
- <div class="hm-top"><div class="logo"><svg class="tk" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 35l-4 4M29 35l4 4" stroke="var(--ku)" stroke-width="3" stroke-linecap="round"/><rect x="4" y="3" width="32" height="32" rx="11" fill="var(--ku)"/><rect x="8.500" y="8" width="23" height="15" rx="6.500" fill="#fff"/><circle cx="15" cy="15" r="2.200" fill="#10261c"/><circle cx="25" cy="15" r="2.200" fill="#10261c"/><path d="M17 18.500q3 2.800 6 0" fill="none" stroke="#10261c" stroke-width="1.800" stroke-linecap="round"/><circle cx="12" cy="29" r="2.400" fill="var(--sun)"/><circle cx="28" cy="29" r="2.400" fill="var(--sun)"/></svg><strong>학교 갈 시간이쿠나<small>지하철 타쿠</small></strong></div><div id="samples" role="group" aria-label="시간표 고르기"><button type="button" id="s-example">예시</button><button type="button" id="s-mine">내 시간표</button></div></div><p id="demo-note">목요일 아침 7시 기준으로 보여줘요</p>
+ <div class="hm-top"><div class="logo"><svg class="tk" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 35l-4 4M29 35l4 4" stroke="var(--ku)" stroke-width="3" stroke-linecap="round"/><rect x="4" y="3" width="32" height="32" rx="11" fill="var(--ku)"/><rect x="8.500" y="8" width="23" height="15" rx="6.500" fill="#fff"/><circle cx="15" cy="15" r="2.200" fill="#10261c"/><circle cx="25" cy="15" r="2.200" fill="#10261c"/><path d="M17 18.500q3 2.800 6 0" fill="none" stroke="#10261c" stroke-width="1.800" stroke-linecap="round"/><circle cx="12" cy="29" r="2.400" fill="var(--sun)"/><circle cx="28" cy="29" r="2.400" fill="var(--sun)"/></svg><strong>학교 갈 시간이쿠나<small>지하철 타KU</small></strong></div><div id="samples" role="group" aria-label="시간표 고르기"><button type="button" id="s-example">예시</button><button type="button" id="s-mine">내 시간표</button></div></div><p id="demo-note">목요일 아침 7시 기준으로 보여줘요</p>
  <div class="hm-body">
   <form id="from" autocomplete="off"><label class="st">출발역<input id="f-start" list="stations" enterkeyhint="done" spellcheck="false"></label><label class="mi">집에서 역까지<span><input id="f-home" type="number" min="0" max="90" inputmode="numeric">분</span></label><datalist id="stations"></datalist></form>
   <div id="f-same" role="group" aria-label="같은 이름의 역 고르기"></div>
