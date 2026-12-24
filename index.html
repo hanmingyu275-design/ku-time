@@ -3457,7 +3457,7 @@ function measureDelays(packet,n=line){
 let delays=new Map();
 function refreshDelays(t){
  if(timetable[line]&&line<10)for(const [id,d] of measureDelays(lastPacket))delays.set(line+':'+id,{...d,n:line});
- for(const [id,d] of delays)if(t-d.stamp>300)delays.delete(id);
+ for(const [id,d] of delays)if(Math.abs(t-d.stamp)>300)delays.delete(id); // 지금 지연이 아침 7시 예시에 섞이지 않게 앞뒤로 다 본다
 }
 const delayOf=(x,t)=>Math.abs(x.leave-t)<7200?delays.get((x.n||line)+':'+numberFamily(x.id)):undefined;
 // ── 전체 노선도: 내가 받은 시간표를 지도에도 쓰고, 노선 모양에 맞춰 열차 위치를 놓는다 ──
