@@ -4062,16 +4062,16 @@ function drawWeek(){
  const t=sec();
  const lo=Math.min(540,...week.map(e=>Math.floor(minutes(e.start)/60)*60)),hi=Math.max(1080,...week.map(e=>Math.ceil(minutes(e.end)/60)*60));
  const row=m=>2+Math.round((m-lo)/10);
- let html='<span></span>';
+ let html='<span></span>',timed=0,missed=0;
  for(let d=1;d<=5;d++){
-  const e=upcoming(t,1,d).find(e=>e.plus<=7),p=e&&choose(plan(TRIP,t,e),t),b=p&&!p.late&&p.best;
-  html+=`<div class="d">${DAYS[d]}<small class="${b?'':'off'}">${b?hm(b.go):firstOf(d)?'쉬는 날':'공강'}</small></div>`;
+  const e=upcoming(t,1,d).find(e=>e.plus<=7),p=e&&choose(plan(TRIP,t,e),t),b=p&&!p.late&&p.best;b?timed++:e&&missed++;
+  html+=`<div class="d">${DAYS[d]}<small class="${b?'':'off'}">${b?hm(b.go):e?'시각 없음':firstOf(d)?'쉬는 날':'공강'}</small></div>`;
  }
  for(let m=lo;m<hi;m+=60)html+=`<span class="h" style="grid-column:1;grid-row:${row(m)}/span 6">${m/60}</span><span class="l" style="grid-row:${row(m)}/span 6"></span>`;
  for(const e of week)html+=`<button type="button" data-id="${safe(e.id)}" class="${e.kind==='수업'?'':'work'} ${firstOf(e.day)===e?'first':''}" style="grid-column:${e.day+1};grid-row:${row(minutes(e.start))}/${row(minutes(e.end))}"><b data-name="${safe(e.name)}">${safe(e.name)}</b><small>${e.start}</small>${e.place?`<small>${safe(place(e.place).name)}</small>${e.room?`<small>${safe(e.room)}호</small>`:''}`:''}</button>`;
  drawSpecial(t);
  const grid=$('#week-grid');grid.style.gridTemplateRows=`auto repeat(${(hi-lo)/10},8.5px)`;grid.innerHTML=html;fitNames();
- put('#week-hint',`요일 아래 시각에 집에서 출발하면 돼요.\n일정을 누르면 수정할 수 있어요.`);
+ put('#week-hint',!week.length?'시간표를 넣으면 요일 아래에\n집에서 나갈 시각이 나와요.':(timed?'요일 아래 초록색 시각이 집에서 나갈 시각이에요.':missed?'나갈 시각을 계산하지 못했어요. 출발역을 확인해 주세요.':'앞으로 일주일은 일정이 없어요.')+'\n일정을 누르면 수정할 수 있어요.');
 }
 $('#week-grid').onclick=e=>{const b=e.target.closest('[data-id]');if(b)editItem(week.find(x=>x.id===b.dataset.id))};
 new ResizeObserver(fitNames).observe($('#week-grid'));document.fonts?.ready.then(fitNames);
