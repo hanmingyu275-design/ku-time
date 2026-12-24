@@ -3857,7 +3857,7 @@ function drawSection(){
  stops.forEach((s,k)=>{s.hide=false;s.y=0;if(!['on','swap','off'].includes(s.kind))return;if(long&&s.kind!=='on'&&k-from-1>3)rows.push([from,k]);from=k});
  part.folds=rows;for(const [a,b] of rows)for(let k=a+1;k<b;k++)stops[k].hide=true;
  $('#r-map').innerHTML=stops.slice(1).map((s,k)=>`<i class="rail ${s.kind==='before'||s.kind==='on'?'wait':''}" style="${mixed(s.kind==='swap'?stops[k].n:s.n)}"></i>`).join('')
-  +stops.map((s,k)=>s.hide?'':`<div class="stop ${s.kind}" data-k="${k}" style="${mixed(s.n)}"><i>${s.kind==='on'||s.kind==='swap'?s.n<10?s.n:'':''}</i><b>${safe(plain(s.name))}</b>${s.kind==='on'||s.kind==='swap'||s.kind==='off'?`<span>${s.kind==='off'?'내리기':s.n<10?s.kind==='on'?'타기':'환승':lineText(s.n).replace(/선$/,'')+(s.kind==='swap'&&plain(s.name).length<6?' 환승':'')}</span><em>${hm(s.at)}</em>`:''}</div>`).join('')
+  +stops.map((s,k)=>s.hide?'':`<div class="stop ${s.kind}" data-k="${k}" style="${mixed(s.n)}"><i>${s.kind==='on'||s.kind==='swap'?s.n<10?s.n:'':''}</i><b>${safe(plain(s.name))}</b>${s.kind==='on'||s.kind==='swap'||s.kind==='off'?`<span>${s.kind==='off'?'내리기':s.n<10?s.kind==='on'?'탑승':'환승':lineText(s.n).replace(/선$/,'')+(s.kind==='swap'&&plain(s.name).length<6?' 환승':'')}</span><em>${hm(s.at)}</em>`:''}</div>`).join('')
   +rows.map(([a,b],i)=>`<button type="button" class="fold" data-fold="${i}" style="${mixed(stops[a].n)}">${b-a-1}개 역 펼치기</button>`).join('')+(part.open&&stops.length>14?'<button type="button" class="fold end">접기</button>':'');
  part.marks.clear();part.row=0;fitSection();
 }
