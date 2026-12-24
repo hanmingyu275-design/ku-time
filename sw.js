@@ -30,7 +30,7 @@ addEventListener('fetch',e=>{
   fresh.catch(()=>{});
   try{return await Promise.race([fresh,new Promise((_,no)=>setTimeout(no,5000))])}catch{return await old()||fresh}
  })());
- else if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith((async()=>{
+ else if(/^(fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net)$/.test(u.hostname))e.respondWith((async()=>{
   const c=await caches.open(PAGE),hit=await c.match(e.request);if(hit)return hit;
   const r=await fetch(e.request);if(r.ok||r.type==='opaque')await c.put(e.request,r.clone());return r;
  })());
