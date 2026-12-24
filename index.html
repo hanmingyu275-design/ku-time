@@ -808,23 +808,23 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 #k-list .easy{--c:#8fd9ae}#k-list .mid{--c:#ffd666}#k-list .full{--c:#ff9d7a}
 #k-list .quiet .box{outline:3px solid var(--ku);outline-offset:1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#ride{flex:1 0 250px;min-height:0;display:flex;flex-direction:column;border-radius:24px;background:var(--card);overflow:hidden}
+#ride{flex:1 0 auto;display:flex;flex-direction:column;border-radius:24px;background:var(--card);overflow:hidden}
 .ride-top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 4px 18px}
 #ride h2{margin:0;font-size:17px;letter-spacing:-.05em}
 #r-note{margin:2px 0 0;font-size:12.5px;color:var(--sub)}
 #c-open{min-height:44px;padding:0 14px;border-radius:12px;background:var(--ku-soft);color:var(--ku);font-size:14px;font-weight:800}#c-open:hover{background:#cce8d7}
-#r-scroll{flex:1;min-height:0;overflow:auto;padding:0 18px}
-#r-map{position:relative}
-#r-map .rail{position:absolute;left:74px;width:8px;margin-left:-4px;border-radius:4px;background:#cfdcd4}
-#r-map .rail.mine{background:var(--ku)}
-#r-map .stop{position:absolute;left:0;right:0;height:0;display:flex;align-items:center;padding-left:106px;gap:8px}
-#r-map .stop>i{position:absolute;left:74px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;border:4px solid var(--ku)}
-#r-map .before>i{border-color:#a9bdb1}#r-map .before b{color:var(--sub);font-weight:600}
+#r-scroll{position:relative;flex:1 0 0;padding:0}
+#r-map{position:absolute;inset:0 18px auto}
+#r-map .rail{position:absolute;left:60px;width:8px;margin-left:-4px;background:var(--line)}#r-map .rail.wait{opacity:.32}
+#r-map .stop{position:absolute;left:0;right:0;height:0;display:flex;align-items:center;padding-left:86px;gap:8px}
+#r-map .stop>i{position:absolute;left:60px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;border:4px solid var(--line)}
+#r-map .before>i{border-color:color-mix(in srgb,var(--line) 40%,#fff)}#r-map .before b{color:var(--sub);font-weight:600}
 #r-map .stop b{font-size:16px;letter-spacing:-.04em;white-space:nowrap}
-#r-map :is(.on,.off) b{font-size:19px;font-weight:850}
-#r-map :is(.on,.off)>i{width:24px;height:24px;margin-left:-12px;border-width:6px;border-color:var(--hot)}#r-map .off>i{border-color:var(--ku)}
-#r-map .stop span{padding:3px 9px;border-radius:8px;background:var(--hot);color:#1f0b00;font-size:13px;font-weight:800;white-space:nowrap}#r-map .off span{background:var(--ku);color:#fff}
-#r-map .car{position:absolute;left:24px;top:-17px;width:30px;height:34px;z-index:2;will-change:transform}
+#r-map :is(.on,.swap,.off) b{font-size:18px;font-weight:850}
+#r-map :is(.on,.swap,.off)>i{display:grid;place-items:center;width:26px;height:26px;margin-left:-13px;border-width:6px;font:800 14px/1 Pretendard,sans-serif;color:#fff}#r-map :is(.on,.swap)>i:not(:empty){background:var(--line);border-width:0}
+#r-map .stop span{padding:4px 9px;border-radius:8px;background:color-mix(in srgb,var(--line) 15%,#fff);color:color-mix(in srgb,var(--line) 62%,#000);font-size:13px;font-weight:800;white-space:nowrap}
+#r-map .fold{position:absolute;left:78px;height:44px;margin-top:-22px;padding:0 10px;border-radius:12px;color:var(--ku);font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#r-map .car{position:absolute;left:8px;top:-17px;width:30px;height:34px;z-index:2;will-change:transform}
 .car .body{fill:var(--ku)}.car .glass{fill:#e6f5ec}.car .lamp{fill:#ffd23f}.car .foot{fill:none;stroke:var(--ku);stroke-width:2.500;stroke-linecap:round}
 .car.plan .body{fill:#5f8a75}.car.plan .foot{stroke:#5f8a75}
 .car span{display:none}
@@ -3749,50 +3749,87 @@ $('#c-goals').onclick=ev=>{
  picked=goal===planned.top?null:{key:tripKey(planned.target),goal};
  commute();$(`[data-goal="${goal}"]`)?.focus({preventScroll:true});
 };
-// ── 내 구간 지도: 타는 역 앞 몇 역부터 내리는 역까지만 크게 보여준다 ──
+// ── 내 구간 지도: 출발역 앞 몇 역부터 내리는 역까지, 갈아타는 구간도 노선 색으로 이어서 보여준다 ──
 let part=null;
+const twin=s=>TWIN[plain(s)]||plain(s),mixed=n=>`--line:${LINE[n]}`;
+function legStops(l){
+ const all=traceOf(l.n,l.index).map(p=>p.name),i=all.findIndex(s=>twin(s)===twin(l.from)),j=all.findIndex((s,k)=>k>i&&twin(s)===twin(l.to));
+ return {before:all.slice(0,i),names:j>0?all.slice(i,j+1):[...all.slice(i),l.to]}; // 2호선은 성수역에서 번호가 바뀌어 다음 역이 없을 수 있다
+}
 function section(best){
  $('#ride').classList.toggle('bare',!best);
- const from=best?.board,room=Math.floor(($('#r-scroll').clientHeight-52)/34),sig=best?JSON.stringify([line,from,best.goal,best.index,room]):'';
+ const sig=best?JSON.stringify([line,best.legs.map(l=>[l.n,l.index,l.id,l.from,l.to,Math.floor(l.leave)])]):'';
  if(part?.sig===sig)return fitSection();
- part={sig,names:[],edges:new Map(),marks:new Map()};
+ const open=part?.route===best?.legs.map(l=>l.from).join()&&part?.open;
+ part={sig,route:best?.legs.map(l=>l.from).join(),open,stops:[],edges:new Map(),legs:[],marks:new Map()};
  if(!best){$('#r-map').innerHTML='';put('#r-title','지하철 노선도');return}
- const all=traceOf(best.n,best.index).map(p=>p.name),i=all.indexOf(from),goalAt=all.indexOf(best.goal,i+1);
- const before=clamp(room-((goalAt>0?goalAt:all.length)-i),2,5),names=all.slice(Math.max(0,i-before));
- const end=names.indexOf(best.goal,names.indexOf(from)+1);
- part.names=end>0?names.slice(0,end+1):[...names,best.goal];
- part.names.slice(1).forEach((n,k)=>part.edges.set(part.names[k]+'|'+n,k));
- const origin=part.names.indexOf(from),last=part.names.length-1;part.origin=origin;
- put('#r-title',`${from} → ${best.goal}`);
- $('#r-map').innerHTML=`<i class="rail"></i><i class="rail mine"></i>${part.names.map((n,k)=>`<div class="stop ${k===origin?'on':k===last?'off':k<origin?'before':''}"><i></i><b>${safe(n)}</b>${k===origin?`<span>${best.legs.length>1?'갈아타는 역':'타는 역'}</span>`:k===last?'<span>내리는 역</span>':''}</div>`).join('')}`;
- fitSection(true);
+ const legs=best.legs,stops=part.stops;
+ legs.forEach((l,li)=>{
+  const {before,names}=legStops(l),edges=li===legs.length-1?part.edges:new Map();let head=[];
+  if(!li){head=before.slice(legs.length>1?-2:-3);head.forEach(name=>stops.push({name,n:l.n,kind:'before'}));stops.push({name:names[0],n:l.n,kind:'on'})}
+  else Object.assign(stops.at(-1),{name:names[0],n:l.n,kind:'swap'});
+  let k=stops.length-1-head.length;[...head,...names].forEach((name,i,row)=>{if(i)edges.set(row[i-1]+'|'+name,k++)});
+  names.slice(1).forEach((name,i)=>stops.push({name,n:l.n,kind:i===names.length-2?'off':''}));
+  part.legs.push({...l,edges});
+ });
+ put('#r-title',`${plain(legs[0].from)} → ${best.goal}`);
+ drawSection();
 }
-function fitSection(force){
- if(!part?.names.length)return;
- const box=$('#r-scroll'),row=clamp((box.clientHeight-52)/(part.names.length-1),34,62);
- if(!force&&part.row===row)return;
- const first=!part.row;part.row=row;
- const map=$('#r-map');map.style.height=row*(part.names.length-1)+52+'px';
- map.querySelectorAll('.stop').forEach((e,k)=>{e.style.top=26+k*row+'px'});
- const [rail,mine]=map.querySelectorAll('.rail');
- rail.style.top='26px';rail.style.height=row*(part.names.length-1)+'px';
- mine.style.top=26+part.origin*row+'px';mine.style.height=row*(part.names.length-1-part.origin)+'px';
- if(first)box.scrollTop=Math.max(0,part.origin*row-row*3);
+// 역이 많으면 구간 가운데를 접어 두고, 누르면 모두 펼친다
+function drawSection(){
+ const {stops}=part,long=stops.length>14&&!part.open,rows=[];let from=0;
+ stops.forEach((s,k)=>{s.hide=false;s.y=0;if(!['on','swap','off'].includes(s.kind))return;if(long&&s.kind!=='on'&&k-from-1>3)rows.push([from,k]);from=k});
+ part.folds=rows;for(const [a,b] of rows)for(let k=a+1;k<b;k++)stops[k].hide=true;
+ $('#r-map').innerHTML=stops.slice(1).map((s,k)=>`<i class="rail ${s.kind==='before'||s.kind==='on'?'wait':''}" style="${mixed(s.kind==='swap'?stops[k].n:s.n)}"></i>`).join('')
+  +stops.map((s,k)=>s.hide?'':`<div class="stop ${s.kind}" data-k="${k}" style="${mixed(s.n)}"><i>${s.kind==='on'||s.kind==='swap'?s.n<10?s.n:'':''}</i><b>${safe(plain(s.name))}</b>${s.kind==='on'?`<span>${lineText(s.n)} 타기</span>`:s.kind==='swap'?`<span>${plain(s.name).length>7?'':lineText(s.n)+' '}갈아타기</span>`:s.kind==='off'?'<span>내리는 역</span>':''}</div>`).join('')
+  +rows.map(([a,b],i)=>`<button type="button" class="fold" data-fold="${i}" style="${mixed(stops[a].n)}">${b-a-1}개 역 펼치기</button>`).join('')+(part.open&&stops.length>14?'<button type="button" class="fold end">접기</button>':'');
+ part.marks.clear();part.row=0;fitSection();
+}
+$('#r-map').onclick=e=>{if(e.target.closest('.fold')){part.open=!part.open;drawSection()}};
+function fitSection(){
+ if(!part?.stops.length)return;
+ const {stops,folds}=part,box=$('#r-scroll'),shown=stops.filter(s=>!s.hide).length,steps=shown-1+folds.length*.5;
+ const pad=64+(part.open&&stops.length>14?40:0);box.style.minHeight=pad+34*steps+'px';
+ const row=clamp((box.clientHeight-pad)/steps,34,62);if(part.row===row)return;part.row=row;
+ let y=38;stops.forEach((s,k)=>{
+  const f=folds.find(([a,b])=>k>a&&k<=b);if(k)y+=f?row*1.5/(f[1]-f[0]):row;s.y=y;
+ });
+ const map=$('#r-map');map.style.height=y+pad-38+'px';
+ map.querySelectorAll('.stop').forEach(e=>{e.style.top=stops[e.dataset.k].y+'px'});
+ map.querySelectorAll('.rail').forEach((e,k)=>{e.style.top=stops[k].y+'px';e.style.height=stops[k+1].y-stops[k].y+'px'});
+ map.querySelectorAll('.fold').forEach((e,i)=>{const f=folds[i];e.style.top=(f?(stops[f[0]].y+stops[f[1]].y)/2:y+42)+'px'});
 }
 const TRAIN='<svg viewBox="0 0 30 34" aria-hidden="true"><path class="body" d="M7 1h16a6 6 0 0 1 6 6v17a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V7a6 6 0 0 1 6-6Z"/><path class="glass" d="M6 7h18v9H6z"/><path class="lamp" d="M6 21h4v3H6zM20 21h4v3h-4z"/><path class="foot" d="m8 29-3 4m17-4 3 4"/></svg>';
+// 갈아타기 전 구간은 시간표에 받은 지연을 더해 열차 자리를 구한다
+function legTrains(l,t){
+ const {seconds,day}=serviceTime(t*1000),mid=t-seconds,out=[];
+ for(const [start,end,num,index] of timetable[l.n][2][day]){
+  if(start>seconds+900||end<seconds-900)continue;
+  const late=delays.get(l.n+':'+numberFamily(String(num))),x=seconds-(late?.sec||0)-start,stops=traceOf(l.n,index);
+  const k=stops.findIndex((p,i)=>i&&x<p.arrive+(i<stops.length-1?0:1))-1;if(x<0||k<0)continue;
+  const at=l.edges.get(stops[k].name+'|'+stops[k+1].name);if(at===undefined)continue;
+  const go=k?stops[k].leave:0,mine=String(num)===String(l.id)&&Math.abs(mid+start+(traceOf(l.n,index).find(p=>twin(p.name)===twin(l.from))?.leave||0)-l.leave)<1800;
+  out.push({key:l.n+':'+num+':'+start,k:at,progress:clamp((x-go)/Math.max(1,stops[k+1].arrive-go),0,1),plan:!late,mine});
+ }
+ return out;
+}
 function moveSection(){
  requestAnimationFrame(moveSection);
  if(!part?.row||$('#home').hidden)return;
- const seen=new Set();
+ const seen=new Set(),show=(key,k,progress,mine,plan)=>{
+  if(!mine&&part.folds.some(([a,b])=>k>=a&&k<b))return; // 접힌 구간에는 내 열차만 보여준다
+  seen.add(key);let e=part.marks.get(key);
+  if(!e){e=document.createElement('div');e.className='car';e.innerHTML=TRAIN+'<span>내 열차</span>';$('#r-map').append(e);part.marks.set(key,e)}
+  e.classList.toggle('mine',mine);e.classList.toggle('plan',plan);
+  const a=part.stops[k].y,b=part.stops[k+1].y;e.style.transform=`translateY(${(a+(b-a)*progress).toFixed(1)}px)`;
+ };
  for(const v of trains.values()){
   const k=part.edges.get(v.cursor||v.key);
   if(k===undefined||v.alpha===0)continue;
-  seen.add(v);
-  let e=part.marks.get(v);
-  if(!e){e=document.createElement('div');e.className='car';e.innerHTML=TRAIN+'<span>내 열차</span>';$('#r-map').append(e);part.marks.set(v,e)}
-  e.classList.toggle('mine',v.el.classList.contains('mine'));e.classList.toggle('plan',!!v.slot);
-  e.style.transform=`translateY(${(26+(k+(v.progress||0))*part.row).toFixed(1)}px)`;
+  show(v,k,v.progress||0,v.el.classList.contains('mine'),!!v.slot);
  }
+ const now=Date.now();if(part.legs.length>1&&(!part.asked||now-part.asked>500)){part.asked=now;const t=sec();part.early=part.legs.slice(0,-1).flatMap(l=>legTrains(l,t))}
+ for(const x of part.early||[])show(x.key,x.k,x.progress,x.mine,x.plan);
  for(const [v,e] of part.marks)if(!seen.has(v)){e.remove();part.marks.delete(v)}
 }
 // ── 첫 화면 ↔ 전체 노선도 ──
