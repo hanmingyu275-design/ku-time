@@ -1071,6 +1071,8 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 .sheet input:is([type=time],[type=date]){position:relative}.sheet input::-webkit-calendar-picker-indicator{position:absolute;right:12px;top:50%;margin:0;transform:translateY(-50%)}
 #from input{padding-top:4px}#h-start{padding-top:3px}
 @media(max-width:700px){#week header{padding-inline:14px}}
+#cars:not(.open) #k-note{display:none}.k-foot{justify-content:flex-end}#k-note{margin-right:auto}
+#hero[data-clock] #c-answer small{align-self:flex-start}
 </style>
 <meta name="author" content="지하철 눈치게임 · 서울시 · 서울교통공사 · 코레일">
 </head>
@@ -3763,7 +3765,7 @@ function drawCars(best,mine){
 }
 function hero(state,event,pill,big,unit,stops,live,mood=state==='none'?'rest':'go',say=''){
  $('#hero').dataset.state=state;$('#hero').toggleAttribute('data-clock',/^(\d|지금)/.test(big));$('#hero').dataset.mood=mood;put('#ku-say',say);put('#c-event',event);put('#c-pill',pill);
- setHTML('#c-answer',`${safe(big)}<small>${safe(unit)}</small>`);setHTML('#c-trail',stops);
+ setHTML('#c-answer',`${safe(big)}<small>${safe(unit)}</small>`);setHTML('#c-trail',stops);const w=$('#c-answer small')?.offsetWidth;if(w)$('#c-pill').style.left=w+14+'px';
  put('#c-live',live);put('#c-full',big+unit);
 }
 // ── 집에 가는 길: 오늘(없으면 다음 등교일) 마지막 일정이 끝난 뒤의 길. 첫 일정이 시작되면 저절로 이쪽을 보여준다 ──
@@ -3819,7 +3821,8 @@ function commute(){
  else{
   const gap=Math.floor((target.at-best.campus)/60),left=Math.max(0,Math.floor((best.go-t)/60)),note=liveNote(best,t),wait=best.go>t+600; // 늦더라도 첫차까지 한참 남았으면 나갈 시각을 보여준다
   const stops=arriveLine(best.campus,target.place?place(target.place).name:'학교',gap>0&&!late?`수업 ${spell(Math.floor(target.at/60)-Math.floor(best.campus/60))} 전`:'');
-  if(late)hero(gap<0?'late':'soon',event,gap<0?`${spell(-gap)} 지각 예상`:`시작 ${gap}분 전 도착`,wait?hm(best.go):'지금',' 집에서 출발',stops,note.text,gap<0?wait?'hurry':'run':'hurry',gap<0?wait?'가장 빠른 열차로 찾았어요':'서둘러요! 제일 빠른 길이에요':'지금 나가면 늦지 않아요!');
+  if(late&&!wait){const near=Math.floor(target.at/60)-Math.floor(best.campus/60);hero(near<0?'late':'soon',event,near<0?`${spell(-near)} 지각`:near?`수업 ${near}분 전`:'수업 시각에 도착',hm(best.campus),' 지금 나가면',`<b>${safe(target.place?place(target.place).name:'학교')}</b> 도착`,note.text,near<0?'run':'hurry',near<0?'제일 빠른 길이에요':'지금 나가면 늦지 않아요!');put('#c-full',`지금 나가면 ${hm(best.campus)} 도착`)}
+  else if(late)hero(gap<0?'late':'soon',event,gap<0?`${spell(-gap)} 지각 예상`:`시작 ${gap}분 전 도착`,wait?hm(best.go):'지금',' 집에서 출발',stops,note.text,gap<0?wait?'hurry':'run':'hurry',gap<0?wait?'가장 빠른 열차로 찾았어요':'서둘러요! 제일 빠른 길이에요':'지금 나가면 늦지 않아요!');
   else hero(left<=10?'soon':'ok',event,left<=10?left?`${left}분 남았어요`:'출발할 시간이에요':left<720?`${far(left)} 남았어요`:'',hm(best.go),' 집에서 출발',stops,note.text||(best.legs.length>1?best.legs.slice(1).every((l,k)=>known(l.from,best.legs[k].n,l.n))?'':'갈아타는 시간은 5분으로 계산했어요':best.legs[0].change?'성수역에서 열차를 갈아타야 할 수 있어요':''),left<=10?'hurry':left>60?'cafe':'go',left>60?'아직 여유 있어요':left>10?'슬슬 준비해 볼까요?':left?'곧 나가야 해요! 짐 챙기셨나요?':'지금 나가면 딱 맞아요!');
  }
  if(dir!=='back')setHTML('#c-goals',goals.map(g=>goalButton(g.goal,best&&g.goal===best.goal,g.goal===planned.top,g.best&&(late?g.best.campus:g.best.go),late?'학교 도착':'집 출발')).join(''));
@@ -3852,13 +3855,13 @@ function section(best){
  $('#ride').classList.toggle('bare',!best);
  const sig=best?JSON.stringify([line,best.legs.map(l=>[l.n,l.index,l.id,l.from,l.to,Math.floor(l.leave)])]):'';
  if(part?.sig===sig)return fitSection();
- const open=part?.route===best?.legs.map(l=>l.from).join()&&part?.open;
+ const open=part?.route===best?.legs.map(l=>l.from).join()?part.open:false;
  part={sig,route:best?.legs.map(l=>l.from).join(),open,stops:[],edges:new Map(),legs:[],marks:new Map()};
  if(!best){$('#r-map').innerHTML='';put('#r-title','지하철 노선도');return}
  const legs=best.legs,stops=part.stops;
  legs.forEach((l,li)=>{
   const {before,names}=legStops(l),edges=li===best.main?part.edges:new Map();let head=[];
-  if(!li){head=before.slice(legs.length>1?-2:-3);head.forEach(name=>stops.push({name,n:l.n,kind:'before'}));stops.push({name:names[0],n:l.n,kind:'on',at:l.leave})}
+  if(!li){head=before.slice(-2);head.forEach(name=>stops.push({name,n:l.n,kind:'before'}));stops.push({name:names[0],n:l.n,kind:'on',at:l.leave})}
   else Object.assign(stops.at(-1),{name:names[0],n:l.n,kind:'swap',at:l.leave});
   let k=stops.length-1-head.length;[...head,...names].forEach((name,i,row)=>{if(i)edges.set(row[i-1]+'|'+name,k++)});
   names.slice(1).forEach((name,i)=>stops.push({name,n:l.n,kind:i===names.length-2?'off':'',at:l.arrive}));
@@ -3867,21 +3870,21 @@ function section(best){
  put('#r-title',`${plain(legs[0].from)} → ${best.goal}`);
  drawSection();
 }
-// 역이 많으면 구간 가운데를 접어 두고, 누르면 모두 펼친다
+// 첫 화면은 타고 내리는 역만 짧게 보여주고, 가운데 역은 누르면 펼친다
 function drawSection(){
- const {stops}=part,long=stops.length>14&&!part.open,rows=[];let from=0;
- stops.forEach((s,k)=>{s.hide=false;s.y=0;if(!['on','swap','off'].includes(s.kind))return;if(long&&s.kind!=='on'&&k-from-1>3)rows.push([from,k]);from=k});
+ const {stops}=part,rows=[];let from=0;part.foldable=false;
+ stops.forEach((s,k)=>{s.hide=false;s.y=0;if(!['on','swap','off'].includes(s.kind))return;if(s.kind!=='on'&&k-from-1>2){part.foldable=true;if(!part.open)rows.push([from,k])}from=k});
  part.folds=rows;for(const [a,b] of rows)for(let k=a+1;k<b;k++)stops[k].hide=true;
  $('#r-map').innerHTML=stops.slice(1).map((s,k)=>`<i class="rail ${s.kind==='before'||s.kind==='on'?'wait':''}" style="${mixed(s.kind==='swap'?stops[k].n:s.n)}"></i>`).join('')
   +stops.map((s,k)=>s.hide?'':`<div class="stop ${s.kind}" data-k="${k}" style="${mixed(s.n)}"><i>${s.kind==='on'||s.kind==='swap'?s.n<10?s.n:'':''}</i><b>${safe(plain(s.name))}</b>${s.kind==='on'||s.kind==='swap'||s.kind==='off'?`<span>${s.kind==='off'?'내리기':s.n<10?s.kind==='on'?'탑승':'환승':lineText(s.n).replace(/선$/,'')+(s.kind==='swap'&&plain(s.name).length<6?' 환승':'')}</span><em>${hm(s.at)}</em>`:''}</div>`).join('')
-  +rows.map(([a,b],i)=>`<button type="button" class="fold" data-fold="${i}" style="${mixed(stops[a].n)}">${b-a-1}개 역 펼치기</button>`).join('')+(part.open&&stops.length>14?'<button type="button" class="fold end">접기</button>':'');
+  +rows.map(([a,b],i)=>`<button type="button" class="fold" data-fold="${i}" style="${mixed(stops[a].n)}">${b-a-1}개 역 펼치기</button>`).join('')+(part.open&&part.foldable?'<button type="button" class="fold end">접기</button>':'');
  part.marks.clear();part.row=0;fitSection();
 }
 $('#r-map').onclick=e=>{if(e.target.closest('.fold')){part.open=!part.open;drawSection()}};
 function fitSection(){
  if(!part?.stops.length)return;
  const {stops,folds}=part,box=$('#r-scroll'),shown=stops.filter(s=>!s.hide).length,steps=shown-1+folds.length*.5;
- const pad=64+(part.open&&stops.length>14?40:0);box.style.minHeight=pad+34*steps+'px';
+ const pad=64+(part.open&&part.foldable?40:0);box.style.minHeight=pad+34*steps+'px';
  const row=clamp((box.clientHeight-pad)/steps,34,62);if(part.row===row)return;part.row=row;
  let y=38;stops.forEach((s,k)=>{
   const f=folds.find(([a,b])=>k>a&&k<=b);if(k)y+=f?row*1.5/(f[1]-f[0]):row;s.y=y;
