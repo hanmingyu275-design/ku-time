@@ -879,8 +879,14 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 #m-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 #m-info div{padding:11px 13px;border:2px solid var(--rule);border-radius:14px;font-size:13px;line-height:1.45;color:var(--sub)}
 #m-info div.best{border-color:var(--hot)}#m-info b{display:block;font-size:19px;color:var(--ink)}
-#mine-body{text-align:center}#mine-body p{margin:0}#mine-body h3{margin:22px 0 8px;font-size:15px;text-align:left}
-#mine-body ul{list-style:none;margin:0;padding:0}#mine-body li{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;margin-top:6px;border-radius:13px;background:var(--bg);font-size:15px}#mine-body li b{font-size:18px;color:var(--ku)}
+#mine-body p{margin:0}#mine-body ul{list-style:none;margin:0;padding:0}#mine-body em{font-style:normal}#mine-body h3{margin:22px 4px 8px;font-size:16px}
+#mine-body i{display:grid;place-items:center;flex:none;min-width:26px;height:26px;border-radius:13px;color:#fff;font:800 14px/1 Pretendard,sans-serif;box-shadow:0 0 0 2px #fff}#mine-body i.wide{padding:0 9px;font-size:12px}
+.ticket{position:relative;padding:18px 18px 8px;border-radius:24px;background:var(--tone,var(--ku));color:#fff}
+.t-top{display:flex;align-items:center;gap:9px;font-size:18px}.t-top b{font-weight:800}.t-top span{margin-left:auto;padding:0 12px;border-radius:14px;background:#fff;color:var(--tone,var(--ku));font-size:14px;font-weight:800;line-height:28px;white-space:nowrap}
+#mine-body .t-time{margin:12px 0 8px;font:400 68px/1 Jua,Pretendard,sans-serif;letter-spacing:-.01em}.t-note{font-size:14px;line-height:1.45;opacity:.92;word-break:keep-all}
+.ticket ul{margin-top:16px!important;border-top:2px dashed rgba(255,255,255,.38);padding:8px 0!important}
+.ticket li{display:flex;align-items:center;gap:9px;min-height:42px;font-size:17px}.ticket li b{font-weight:800}.ticket li span{font-size:14px;opacity:.92}.ticket li em{margin-left:auto;font-weight:800}
+#mine-body .soon li{display:grid;grid-template-columns:5.2em 1fr auto;align-items:center;min-height:48px;padding:0 16px;margin-top:6px;border-radius:14px;background:var(--bg);font-size:15px}.soon b{font-size:17px;color:var(--ink)}.soon em{color:var(--sub)}#mine-body .soon li:first-child{background:var(--ku-soft)}.soon li:first-child b{color:var(--ku)}
 #l-days{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:4px;border-radius:14px;background:#e4ede7}
 #l-days button{position:relative;height:44px;border-radius:10px;color:var(--sub);font-size:17px;font-weight:800}
 #l-days [aria-pressed=true]{background:var(--ku);color:#fff}
@@ -1055,6 +1061,16 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 #a-list li{align-items:center}#a-list b{line-height:1.2}.sheet .big small{position:relative;top:-2px}#c-full{top:.15em!important}
 #coach-slot #inspect-service{padding-top:4px;padding-bottom:2px}#load-note{padding-bottom:0}
 #k-note{word-break:keep-all}@media(max-width:350px){.k-foot{margin-top:8px}}
+.ticket.back{--tone:#2b3f78}
+/* 아이폰·안드로이드는 날짜·시각 칸을 flex로 그려 가운데에 둔다. block으로 바꾸면 글자가 위로 붙는다 */
+.sheet input:is([type=time],[type=date]){display:flex;align-items:center;line-height:normal}
+.sheet input::-webkit-date-and-time-value{margin:0;height:auto;min-height:0;line-height:1.5;text-align:left}
+#l-card .row{align-items:center}#l-card .row :is(input,.c-btn){flex:1;height:50px;min-height:50px}#l-card .big{justify-content:center}
+#mine-body h3,#mine-body .hint{margin-left:0;text-align:left}.ticket{background:var(--tone,#0b6e47)}
+.ticket{--tone:#0b6e47}.ticket.back{--tone:#2b3f78}
+.sheet input:is([type=time],[type=date]){position:relative}.sheet input::-webkit-calendar-picker-indicator{position:absolute;right:12px;top:50%;margin:0;transform:translateY(-50%)}
+#from input{padding-top:4px}#h-start{padding-top:3px}
+@media(max-width:700px){#week header{padding-inline:14px}}
 </style>
 <meta name="author" content="지하철 눈치게임 · 서울시 · 서울교통공사 · 코레일">
 </head>
@@ -3940,10 +3956,12 @@ function drawMine(){
  let html='<p class="empty">아직 탈 열차가 없어요</p>';
  if(best){
   const stops=traceOf(leg.n,leg.index),begin=leg.leave-stops.find((p,i)=>p.name===from&&i<stops.length-1).leave;
-  html=`<p class="when">${dayWord(best.back?back:planned.target)} ${safe(plain(from))}역에서</p><p class="big">${hm(leg.leave)}<small> ${lineText(leg.n)} 승차</small></p><p class="when">${best.legs.length>1?`${best.legs.slice(1).map(l=>`${hm(l.leave)} ${safe(plain(l.from))}역에서 ${onto(l.n)} 갈아타요`).join('<br>')}`:t<begin?`${hm(begin)}에 ${safe(stops[0].name)}역을 출발하면 위치를 볼 수 있어요`:'위치를 아직 받지 못했어요. 잠시 뒤 다시 눌러 주세요'}</p>`;
+  const wait=Math.round((leg.leave-t)/60),row=(n,name,what,at)=>`<li>${lineTag(n)}<b>${safe(plain(name))}</b><span>${what}</span><em>${hm(at)}</em></li>`,last=best.legs.at(-1);
+  const seen=t<begin?`${hm(begin)}에 ${safe(plain(stops[0].name))}역을 출발하면 위치를 볼 수 있어요`:'위치를 아직 받지 못했어요. 잠시 뒤 다시 눌러 주세요';
+  html=`<div class="ticket${best.back?" back":""}"><p class="t-top">${lineTag(leg.n)}<b>${safe(plain(from))}역 탑승</b>${wait>0&&wait<720?`<span>${far(wait)} 뒤</span>`:''}</p><p class="t-time">${hm(leg.leave)}</p><p class="t-note">${dayWord(best.back?back:planned.target)} · ${seen}</p><ul>${best.legs.slice(1).map(l=>row(l.n,l.from,'환승',l.leave)).join('')}${row(last.n,last.to,'내리기',last.arrive)}</ul></div>`;
  }
  const next=!leg?[]:trips(leg.n,from,leg.to,t).map(x=>({...x,n:leg.n})).map(x=>({...x,due:x.leave+Math.max(0,delayOf(x,t)?.sec||0)})).filter(x=>x.due>=t).sort((a,b)=>a.due-b.due).slice(0,3);
- if(leg)html+=`<h3>${safe(plain(from))}역 다음 ${lineText(leg.n)}</h3>`+(next.length?`<ul>${next.map(x=>`<li><b>${Math.floor((x.due-t)/60)||'곧'}${x.due-t>=60?'분 뒤':''}</b><span>${hm(x.due)} 출발 → ${safe(leg.to)} ${hm(x.arrive+x.due-x.leave)}</span></li>`).join('')}</ul>`:'<p class="hint">지금은 탈 수 있는 열차가 없어요</p>');
+ if(leg)html+=`<h3>지금 ${safe(plain(from))}역에 오는 ${lineText(leg.n)}</h3>`+(next.length?`<ul class="soon">${next.map(x=>`<li><b>${Math.floor((x.due-t)/60)||'곧'}${x.due-t>=60?'분 뒤':''}</b><span>${hm(x.due)} 탑승</span><em>${safe(plain(leg.to))} ${hm(x.arrive+x.due-x.leave)}</em></li>`).join('')}</ul>`:'<p class="hint">지금은 탈 수 있는 열차가 없어요</p>');
  $('#mine-body').innerHTML=html;
 }
 // ── 예측 기록: 출발 전까지의 마지막 예측을 고정하고 실제 도착과 비교한다 ──
