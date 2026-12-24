@@ -3612,8 +3612,9 @@ function firstArrive(day,from,goal,begin,rides=RIDES){
  const {ids,runs,hop,size,lines,time}=dayNet(day),S=ids.get(TWIN[from]||from),G=ids.get(goal),N=size*SPAN,reach=new Float64Array(N*(rides+1)).fill(Infinity),how=new Array(N*(rides+1)),on=new Map(),rings={};let end=-1;
  for(let k=hopFrom(hop,begin);k<hop.length;k++){
   const [dep,arr,a,b,r,i]=hop[k],n=runs[r].n;if(end>=0&&dep>=reach[end]||dep>begin+28800)break; // 새벽에 보면 첫차까지 오래 기다릴 수 있다
-  let seat=on.get(r);const way=ringOn(runs[r],i),ring=rings[way];
-  if(!seat&&ring&&dep>=ring.arr){seat={...ring.seat,ring:true};rings[way]=null}
+  let seat=on.get(r);const way=ringOn(runs[r],i);
+  // 뒤따르는 열차가 먼저 적혀도 앞 열차의 이어짐을 잊지 않는다
+  if(!seat&&rings[way]){const here=rings[way].filter(x=>dep>=x.arr).sort((x,y)=>x.seat.rides-y.seat.rides||y.arr-x.arr)[0];if(here){seat={...here.seat,ring:true};rings[way]=rings[way].filter(x=>dep<x.arr)}}
   if(a===S&&!(seat?.rides===1))seat={r,i,at:-1,rides:1};
   // 더 적게 타고 이 열차에 오를 수 있으면 그쪽으로 바꾼다
   for(let j=1;j<Math.min(rides,(seat?.rides??99)-1);j++){
@@ -3623,7 +3624,7 @@ function firstArrive(day,from,goal,begin,rides=RIDES){
   }
   if(!seat)continue;
   on.set(r,seat);
-  const go=ringGo(runs[r],i);if(go)rings[go]={arr,seat};
+  const go=ringGo(runs[r],i);if(go)(rings[go]??=[]).push({arr,seat});
   for(let j=seat.rides;j<=rides;j++){
    const node=j*N+b*SPAN+n;if(arr>=reach[node])break;
    reach[node]=arr;how[node]=seat;if(j===rides&&b===G&&(end<0||arr<reach[end]))end=node;
