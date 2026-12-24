@@ -3396,7 +3396,7 @@ const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fa
 const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
 // 예전에는 노선마다 타는 역을 따로 저장했다
 function setTrip(v){Object.assign(TRIP,v);if(v.from){if(!v.start)TRIP.start=v.from[7]||TRIP.start;delete TRIP.from}}
-setTrip(load('ku.trip2',{home:5,start:'수유'}));
+setTrip((t=>load('ku.example','')!=='mine'&&t.start==='수유'?{...t,start:'천호'}:t)(load('ku.trip2',{home:5,start:'천호'})));
 let week=load('ku.week',SCHEDULE),logs=load('ku.log',[]),special=load('ku.special',[]);
 const traces=new Map();
 function traceOf(n,index){
@@ -4381,7 +4381,7 @@ showStart();showHome(true,false);commute();setInterval(commute,1000);moveSection
 new ResizeObserver(()=>fitSection()).observe($('#r-scroll'));
 // 아래 창의 높이가 바뀌면 지도도 남은 공간에 맞춰 다시 그린다
 new ResizeObserver(()=>dispatchEvent(new Event('resize'))).observe($('#commute'));
-const EXAMPLE={"week":[{"id":"a","day":2,"start":"10:30","end":"12:00","name":"인공지능과미디어","kind":"수업","place":19,"room":""},{"id":"b","day":2,"start":"12:00","end":"15:00","name":"PR커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"c","day":2,"start":"15:00","end":"17:30","name":"근로","kind":"근로","place":0,"room":""},{"id":"d","day":3,"start":"10:00","end":"12:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"e","day":3,"start":"13:00","end":"15:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"f","day":3,"start":"15:00","end":"18:00","name":"마케팅과기업커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"g","day":4,"start":"09:00","end":"10:30","name":"인공지능과미디어","kind":"수업","place":19,"room":""},{"id":"h","day":4,"start":"10:30","end":"12:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"i","day":4,"start":"13:30","end":"15:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"j","day":4,"start":"15:00","end":"18:00","name":"비평과커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"k","day":5,"start":"13:00","end":"17:30","name":"근로","kind":"근로","place":0,"room":""}],"trip":{"home":5,"start":"수유"}};
+const EXAMPLE={"week":[{"id":"a","day":2,"start":"10:30","end":"12:00","name":"인공지능과미디어","kind":"수업","place":19,"room":""},{"id":"b","day":2,"start":"12:00","end":"15:00","name":"PR커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"c","day":2,"start":"15:00","end":"17:30","name":"근로","kind":"근로","place":0,"room":""},{"id":"d","day":3,"start":"10:00","end":"12:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"e","day":3,"start":"13:00","end":"15:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"f","day":3,"start":"15:00","end":"18:00","name":"마케팅과기업커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"g","day":4,"start":"09:00","end":"10:30","name":"인공지능과미디어","kind":"수업","place":19,"room":""},{"id":"h","day":4,"start":"10:30","end":"12:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"i","day":4,"start":"13:30","end":"15:00","name":"근로","kind":"근로","place":0,"room":""},{"id":"j","day":4,"start":"15:00","end":"18:00","name":"비평과커뮤니케이션","kind":"수업","place":19,"room":""},{"id":"k","day":5,"start":"13:00","end":"17:30","name":"근로","kind":"근로","place":0,"room":""}],"trip":{"home":5,"start":"천호"}};
 let mineOn=load('ku.example','')==='mine';
 const sampled=()=>mineOn&&week.some(e=>EXAMPLE.week.some(x=>x.id===e.id&&x.name===e.name));
 function noteDemo(){
