@@ -4321,7 +4321,7 @@ function ask(n){
   $('#h-go').onclick=()=>{useMine();ask(1)};
  }
  if(n===1){
-  say('find','어디서 출발하세요?','집에서 가까운 역을 알려주시면\n학교까지 제일 나은 길을 찾아드려요.',`<label class="h-field"><span>출발역</span><input id="h-start" list="stations" placeholder="예: 용마산" enterkeyhint="done" autocomplete="off" spellcheck="false"></label><div id="h-same"></div><p id="h-error" role="alert"></p><button type="button" class="c-btn" id="h-near">내 주변 역 찾기</button><div class="h-field" id="h-far"><span>집에서 역까지</span><div><button type="button" data-add="-1" aria-label="1분 줄이기">−</button><output id="h-home"></output><button type="button" data-add="1" aria-label="1분 늘리기">+</button></div></div>`,button('h-go','다음',true));
+  say('find','어디서 출발하세요?','집에서 가까운 역을 알려주시면\n학교까지 제일 나은 길을 찾아드려요.',`<label class="h-field"><span>출발역</span><input id="h-start" list="stations" placeholder="예: 강남" enterkeyhint="done" autocomplete="off" spellcheck="false"></label><div id="h-same"></div><p id="h-error" role="alert"></p><button type="button" class="c-btn" id="h-near">내 주변 역 찾기</button><div class="h-field" id="h-far"><span>집에서 역까지</span><div><button type="button" data-add="-1" aria-label="1분 줄이기">−</button><output id="h-home"></output><button type="button" data-add="1" aria-label="1분 늘리기">+</button></div></div>`,button('h-go','다음',true));
   const input=$('#h-start'),show=()=>{
    put('#h-home',TRIP.home+'분');const same=TRIP.start?sameName(TRIP.start):[];
    $('#h-same').innerHTML=same.length>1?same.map(s=>`<button type="button" class="c-btn" data-pick-start="${safe(s)}" aria-pressed="${s===TRIP.start}">${STATIONS.get(s).map(lineText).join(' · ')}</button>`).join(''):'';
