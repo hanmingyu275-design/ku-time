@@ -3874,7 +3874,7 @@ function section(best){
  $('#ride').classList.toggle('bare',!best);
  const sig=best?JSON.stringify([line,best.legs.map(l=>[l.n,l.index,l.id,l.from,l.to,Math.floor(l.leave)])]):'';
  if(part?.sig===sig)return fitSection();
- const open=part?.route===best?.legs.map(l=>l.from).join()?part.open:false;
+ const open=part?.route===best?.legs.map(l=>l.from).join()?!!part?.open:false; // 처음 열 때 길이 없으면 part도 아직 없다
  part={sig,route:best?.legs.map(l=>l.from).join(),open,stops:[],edges:new Map(),legs:[],marks:new Map()};
  if(!best){$('#r-map').innerHTML='';put('#r-title','지하철 노선도');return}
  const legs=best.legs,stops=part.stops;
@@ -4402,7 +4402,8 @@ $('#s-example').onclick=()=>{if(mineOn)openSample(false)};
 $('#a-mine').onclick=()=>{$('#alarm').close();$('#s-mine').click()};
 $('#s-mine').onclick=()=>{const first=fresh();if(!mineOn)openSample(true);if(first)openHello(1);else if(!week.length)openScan()};
 function useMine(){if(!mineOn)openSample(true)}
-if(!mineOn)openSample(false);
+if(!week.length){openSample(false);save('ku.hello',0)} // 시간표를 넣지 않고 나갔던 사람은 빈 화면 대신 처음 안내부터 본다
+else if(!mineOn)openSample(false);
 // ── 앱이 직접 보내는 알림 ── 켜 두면 시간표·출발역이 바뀔 때마다 예약도 따라 바뀐다
 const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const apple=/iPhone|iPad/.test(navigator.userAgent),installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
