@@ -11,8 +11,8 @@ demoClock(!own);
 window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+shift)}static now(){return R.now()+shift}}}</script>
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="지하철 타KU">
-<meta name="description" content="수업 시간표에 맞춰 집에서 나갈 시각을 알려주는 건국대생 등교 앱">
-<meta property="og:title" content="학교 갈 시간이쿠나"><meta property="og:description" content="몇 시에 집에서 나가야 할까? 건국대생 등교 앱"><meta property="og:image" content="https://hanmingyu275-design.github.io/ku-time/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://hanmingyu275-design.github.io/ku-time/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="수업 시간표에 맞춰 집에서 나갈 시각을 알려주는 건국대생 등하교 앱">
+<meta property="og:title" content="학교 갈 시간이쿠나"><meta property="og:description" content="몇 시에 집에서 나가야 할까? 건국대생 등하교 앱"><meta property="og:image" content="https://hanmingyu275-design.github.io/ku-time/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://hanmingyu275-design.github.io/ku-time/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <title>학교 갈 시간이쿠나 - 지하철 타KU</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:,">
@@ -4473,7 +4473,7 @@ function ask(n){
  document.querySelectorAll('#h-dots li').forEach((li,i)=>li.classList.toggle('on',i<n));$('#h-dots').hidden=!n;
  const say=(ku,title,sub,body,end)=>{$('#h-ku').src=KU(ku);$('#h-ku').dataset.pose=ku;put('#h-title',title);put('#h-sub',sub);$('#h-body').innerHTML=body;$('#h-end').innerHTML=end};
  if(n===0){
-  say('desk','안녕하세요!\n등교 에이전트 쿠예요','출발역과 수업 시간표를 알려주시면\n몇 시에 집에서 나갈지 계산해드려요.',`<ul class="h-can"><li><b>내릴 역</b><span>건대입구와 어린이대공원 중 추천<small>예: 어린이대공원역에서 내리기</small></span></li><li><b>타는 칸</b><span>덜 붐비고 계단이 가까운 칸 추천<small>예: 6번 칸 첫 번째 문</small></span></li><li><b>출발 알림</b><span>나갈 시간이 되면 폰으로 알림<small>예: 출발 10분 전</small></span></li></ul>`,button('h-go','시작하기',true));
+  say('desk','안녕하세요!\n등하교 도우미 쿠예요','출발역과 수업 시간표를 알려주시면\n몇 시에 집에서 나갈지 계산해드려요.',`<ul class="h-can"><li><b>내릴 역</b><span>건대입구와 어린이대공원 중 추천<small>예: 어린이대공원역에서 내리기</small></span></li><li><b>타는 칸</b><span>덜 붐비고 계단이 가까운 칸 추천<small>예: 6번 칸 첫 번째 문</small></span></li><li><b>출발 알림</b><span>나갈 시간이 되면 폰으로 알림<small>예: 출발 10분 전</small></span></li></ul>`,button('h-go','시작하기',true));
   $('#h-go').onclick=()=>{useMine();ask(1)};
  }
  if(n===1){
