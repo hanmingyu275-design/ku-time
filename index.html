@@ -986,7 +986,7 @@ header .mast #status{font-size:inherit;white-space:nowrap}
 @keyframes ku-breathe{50%{transform:scale(1.02,1.05)}}
 @keyframes ku-look{0%,100%{transform:rotate(-4deg)}50%{transform:translateX(12px) rotate(5deg)}}
 @keyframes ku-snap{0%,60%,100%{transform:none}66%{transform:scale(1.07)}74%{transform:scale(.97)}}}
-.h-can small{display:block;margin-top:1px;font-size:13.5px;font-weight:600;color:var(--ku)}#demo-own{position:relative;margin-left:6px;color:var(--ku);font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px}#demo-own::after{content:"";position:absolute;inset:-14px -8px}
+.h-can small{display:block;margin-top:1px;font-size:13.5px;font-weight:600;color:var(--ku)}:is(#demo-own,#demo-hello){position:relative;margin-left:6px;color:var(--ku);font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px}:is(#demo-own,#demo-hello)::after{content:"";position:absolute;inset:-14px -8px}
 @media(max-height:620px){.h-can li{padding:7px 0}.h-can small{font-size:13px}}
 /* 창: 폰에서는 모두 아래에서 올라온다 */
 .sheet{padding:20px}.sheet h2{font-size:23px}.sheet select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b6358' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px}
@@ -3803,8 +3803,8 @@ function showHome(on,focus=true){
  if(focus)$(on?'#c-open':'#c-back').focus({preventScroll:true});
 }
 // 폰의 뒤로가기를 누르면 앱을 나가지 않고 노선도나 처음 설정에서 한 단계 앞으로 간다
-let armed=false,skip=false;
-const deep=()=>$('#home').hidden||!!document.querySelector('#hello:not([hidden]):not([data-step="0"])');
+let armed=false,skip=false,peek=false;  // peek: 처음 설정을 하기 전에 예시만 둘러보는 중
+const deep=()=>peek||$('#home').hidden||!!document.querySelector('#hello:not([hidden]):not([data-step="0"])');
 function keepBack(){
  if(deep()===armed)return;
  if(!armed){armed=true;history.pushState({ku:1},'',location.href)}else{armed=false;skip=true;history.back()}
@@ -3812,7 +3812,7 @@ function keepBack(){
 addEventListener('popstate',()=>{
  if(skip){skip=false;return}if(!armed)return;armed=false;
  const open=[...document.querySelectorAll('dialog[open]')].at(-1),first=document.querySelector('#hello:not([hidden])');
- open?open.close():!picker.hidden?showPicker(false):first?$('#h-back').click():$('#c-back').click();
+ open?open.close():!picker.hidden?showPicker(false):first?$('#h-back').click():$('#home').hidden?$('#c-back').click():peek&&openHello();
  setTimeout(keepBack);
 });
 $('#c-open').onclick=()=>showHome(false);$('#c-back').onclick=()=>{showHome(true);commute()};
@@ -4231,10 +4231,10 @@ const EXAMPLE={"week":[{"id":"a","day":2,"start":"10:30","end":"12:00","name":"�
 let mineOn=load('ku.example','')==='mine';
 const sampled=()=>mineOn&&week.some(e=>EXAMPLE.week.some(x=>x.id===e.id&&x.name===e.name));
 function noteDemo(){
- const n=$('#demo-note'),s=sampled();n.hidden=mineOn&&!s;
- if(n.dataset.kind!==String(s)){n.dataset.kind=s;n.innerHTML=s?'예시 시간표로 계산했어요 <button type="button" id="demo-own">내 시간표 넣기</button>':'예시예요 · 목요일 아침 7시 기준으로 보여줘요'}
+ const n=$('#demo-note'),s=sampled(),kind=s?'sample':fresh()?'peek':'demo';n.hidden=mineOn&&!s;
+ if(n.dataset.kind!==kind){n.dataset.kind=kind;n.innerHTML=kind==='peek'?'목요일 아침 7시 기준 예시예요 <button type="button" id="demo-hello">처음 안내로 돌아가기</button>':s?'예시 시간표로 계산했어요 <button type="button" id="demo-own">내 시간표 넣기</button>':'예시예요 · 목요일 아침 7시 기준으로 보여줘요'}
 }
-$('#demo-note').onclick=e=>{if(e.target.id==='demo-own')openScan()};
+$('#demo-note').onclick=e=>{if(e.target.id==='demo-own')openScan();if(e.target.id==='demo-hello')openHello()};
 function setClock(){demoClock(!mineOn);noteDemo();offsetSeconds=latestStamp=stampReceived=0;recentPackets.clear();SHOWS_LIVE=false;if(ready)start(line)}
 let ready=false;
 const markSample=()=>{$('#s-example').setAttribute('aria-pressed',!mineOn);$('#s-mine').setAttribute('aria-pressed',mineOn)};
@@ -4246,7 +4246,7 @@ function openSample(own){
 }
 $('#s-example').onclick=()=>{if(mineOn)openSample(false)};
 $('#a-mine').onclick=()=>{$('#alarm').close();$('#s-mine').click()};
-$('#s-mine').onclick=()=>{if(!mineOn)openSample(true);if(!week.length)openScan()};
+$('#s-mine').onclick=()=>{const first=fresh();if(!mineOn)openSample(true);if(first)openHello(1);else if(!week.length)openScan()};
 function useMine(){if(!mineOn)openSample(true)}
 if(!mineOn)openSample(false);
 // ── 앱이 직접 보내는 알림 ── 켜 두면 시간표·출발역이 바뀔 때마다 예약도 따라 바뀐다
@@ -4351,22 +4351,24 @@ function ask(n){
    $('#h-bell').onclick=()=>{finish();$('#a-open').click()};
   }else say('rest','준비가 끝났어요!','다음 수업이 다가오면\n나갈 시각을 알려드릴게요.','',button('h-done','첫 화면 보기',true));
   $('#h-end').insertAdjacentHTML('beforeend','<button type="button" class="h-link" id="h-more">수업 더 넣기</button>');
-  $('#h-done').onclick=finish;$('#h-more').onclick=()=>{finish();document.querySelector('[data-sheet=week]').click()};
-  save('ku.hello',1);
+  $('#h-done').onclick=()=>finish();$('#h-more').onclick=()=>{finish();document.querySelector('[data-sheet=week]').click()};
+  save('ku.hello',2);
  }
  setTimeout(keepBack);hello.scrollTop=0;$('#h-title').focus({preventScroll:true});
 }
-function openHello(n=0){hello.hidden=false;$('#home').inert=true;ask(n)}
-function finish(){clearInterval(watching);hello.hidden=true;$('#home').inert=false;save('ku.hello',1);commute();setTimeout(keepBack)}
+// 처음 설정을 아직 안 했는지. 예시만 둘러본 것은 끝낸 것으로 치지 않아서 다시 열면 안내가 또 나온다
+function fresh(){return load('ku.hello',0)!==2&&!(mineOn?week:load('ku.mine',null)?.week||[]).length}
+function openHello(n=0){peek=false;hello.hidden=false;$('#home').inert=true;ask(n)}
+function finish(done=true){clearInterval(watching);hello.hidden=true;$('#home').inert=false;if(done)save('ku.hello',2);commute();setTimeout(keepBack)}
 $('#h-back').onclick=()=>ask(step-1);
-$('#h-skip').onclick=()=>{finish();if(mineOn)openSample(false)};
+$('#h-skip').onclick=()=>{peek=fresh();finish(!peek);if(mineOn)openSample(false);noteDemo()};
 $('#t-share').onclick=async()=>{
  const url=location.origin+location.pathname,data={title:'학교 갈 시간이쿠나',text:'수업 시간표를 넣으면 몇 시에 집에서 나갈지 알려줘요',url};
  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(url);toast('주소를 복사했어요')}}
  catch(e){if(e.name!=='AbortError')toast('공유하지 못했어요. 주소창의 주소를 복사해 주세요')}
 };
-$('#t-again').onclick=()=>{$('#trip').close();useMine();openHello(1)};
-if(!load('ku.hello',0)&&!load('ku.mine',null)?.week?.length&&!(mineOn&&week.length))openHello();
+$('#t-again').onclick=()=>{$('#trip').close();useMine();openHello()};
+if(fresh())openHello();
 
 
 </script>
