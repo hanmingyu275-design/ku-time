@@ -4473,7 +4473,7 @@ function ask(n){
  document.querySelectorAll('#h-dots li').forEach((li,i)=>li.classList.toggle('on',i<n));$('#h-dots').hidden=!n;
  const say=(ku,title,sub,body,end)=>{$('#h-ku').src=KU(ku);$('#h-ku').dataset.pose=ku;put('#h-title',title);put('#h-sub',sub);$('#h-body').innerHTML=body;$('#h-end').innerHTML=end};
  if(n===0){
-  say('desk','안녕하세요!\n등하교 도우미 쿠예요','출발역과 수업 시간표를 알려주시면\n몇 시에 집에서 나갈지 계산해드려요.',`<ul class="h-can"><li><b>내릴 역</b><span>건대입구와 어린이대공원 중 추천<small>예: 어린이대공원역에서 내리기</small></span></li><li><b>타는 칸</b><span>덜 붐비고 계단이 가까운 칸 추천<small>예: 6번 칸 첫 번째 문</small></span></li><li><b>출발 알림</b><span>나갈 시간이 되면 폰으로 알림<small>예: 출발 10분 전</small></span></li></ul>`,button('h-go','시작하기',true));
+  say('desk','통학하는 쿠친들을 위한\n등하교 도우미 쿠예요','출발역과 수업 시간표를 알려주시면\n몇 시에 집에서 나갈지 계산해드려요.',`<ul class="h-can"><li><b>내릴 역</b><span>건대입구와 어린이대공원 중 추천<small>예: 어린이대공원역에서 내리기</small></span></li><li><b>타는 칸</b><span>덜 붐비고 계단이 가까운 칸 추천<small>예: 6번 칸 첫 번째 문</small></span></li><li><b>출발 알림</b><span>나갈 시간이 되면 폰으로 알림<small>예: 출발 10분 전</small></span></li></ul>`,button('h-go','시작하기',true));
   $('#h-go').onclick=()=>{useMine();ask(1)};
  }
  if(n===1){
